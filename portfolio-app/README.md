@@ -90,7 +90,7 @@ export const portfolioData = {
   hero:     { … },  // Home (name, tagline, intro, photo)
   about:    { … },  // biography + career timeline
   skills:   { … },  // skill groups
-  projects: { … },  // project cards
+  projects: { … },  // Google Play apps, project cards (+ optional preview), labs
   contact:  { … },  // email, socials
   socialMedia: [ … ],
 };
@@ -140,9 +140,13 @@ portfolio-app/
 │   │                           (useCompanionBehavior + friends).
 │   ├── lib/                   Shared constants & helpers (companionConfig,
 │   │                          companionZones, companionPerch, constants, env).
-│   └── images/               Portrait photos.
-├── scripts/                  Python clip-conversion + normalization tools, and
-│                             Node CDP verification templates (scripts/verify/).
+│   └── images/               Portrait photos; images/projects/ = app icons,
+│                             app screenshots and project previews (WebP).
+├── scripts/                  Python clip-conversion + normalization tools,
+│                             Node CDP verification templates (scripts/verify/),
+│                             cross-browser.js (Chrome/Edge/Brave/Firefox/Safari
+│                             engines × phones/tablets/desktops smoke test),
+│                             and og-image.js (renders public/og-image.jpg).
 ├── HANDOFF.md                Deep technical briefing for the next developer/agent.
 └── package.json
 ```
@@ -225,7 +229,10 @@ mobile instead of roaming.
 | I want to… | Do this |
 |------------|---------|
 | **Change any text** | Edit `src/content/portfolio.ts`. |
-| **Add a project card** | Add an object to `projects` in the content file. |
+| **Add a project card** | Add an object to `projects.featured` in the content file. Give it an `image` (src/alt/width/height) and it renders as a full-width spotlight card; give it `flows` (labelled rows of steps, drawn as chips joined by arrows) and it gets a half-width card; otherwise it sits in the 3-column grid. `tag` sets the badge text (default "Featured"); `codeNote` replaces "View code" when the repo is private. |
+| **Update the link-preview card** | The image LinkedIn / WhatsApp show when the site is shared is `public/og-image.jpg` (wired in `public/index.html`). Edit the text in `scripts/og-image.js`, start the isolated Chrome on port 9333, run `node scripts/og-image.js`. Keep the `ld+json` block in `index.html` in step with the content file. |
+| **Check every browser before going live** | `npm run build`, then `node scripts/verify/cross-browser.js build` (or pass the live URL). Runs Chrome, Edge, Brave, Firefox and WebKit (Safari engine) on desktops, iPhones, iPad and Android phones — scroll, every section/component, images, reveals, overflow, light theme, nav pages, console errors; prints PASS/FAIL per browser and saves screenshots to `scripts/out/cross-browser/`. Needs `playwright-core` + `npx playwright install firefox webkit` (set `PLAYWRIGHT_CORE` to its path); not a project dependency. Production deploys from `main` (Vercel). |
+| **Add / update a Google Play app** | Edit `projects.apps` (icon, screenshot, store URL, release line, features, "how it's built"). Images go in `src/images/projects/` as WebP; keep the `release` line in step with each store update. |
 | **Add a timeline job** | Add an object to `about.timeline`. |
 | **Change the colours** | Edit the CSS variables at the top of `src/app/App.css` (`--accent`, `--bg`, …). |
 | **Add a page** | Add a renderer in `src/app/routes.tsx`, a `navItems` entry, and extend the `RouteKey` type. |

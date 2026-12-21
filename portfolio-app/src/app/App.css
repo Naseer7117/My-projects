@@ -2357,6 +2357,10 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--accent-3);
   background: rgba(244, 114, 182, 0.13);
 }
+.skills-cluster-badge.cluster-4 {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.13);
+}
 .skills-cluster-card h3 {
   font-weight: 700;
   margin-bottom: 0.5rem;
@@ -2495,6 +2499,47 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--accent-2);
 }
 
+/* "How it works" diagram: steps as chips joined by arrows; wraps on narrow cards.
+   The arrow is a border-drawn chevron in the chip's right margin: it never lands
+   inside a chip, and with empty `content` screen readers don't announce it. */
+.project-flow {
+  margin-top: 0.75rem;
+}
+.project-flow__steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.45rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.project-flow__steps li {
+  position: relative;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--text);
+  padding: 0.3rem 0.6rem;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+}
+.project-flow__steps li:not(:last-child) {
+  margin-right: 1.4rem;
+}
+.project-flow__steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: -0.92rem;
+  top: 50%;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-top: 1.5px solid var(--accent-2);
+  border-right: 1.5px solid var(--accent-2);
+  transform: translateY(-50%) rotate(45deg);
+}
+
 .project-tech-row {
   padding-top: 0.9rem;
   border-top: 1px solid var(--border);
@@ -2516,7 +2561,15 @@ h1, h2, h3, h4, h5, h6 {
 
 .project-links {
   display: flex;
-  gap: 1.1rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.1rem;
+}
+/* "Private repo — walkthrough on request": why a card has no View-code link. */
+.project-code-note {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--text-faint);
 }
 .project-link {
   font-family: var(--mono);
@@ -2532,6 +2585,162 @@ h1, h2, h3, h4, h5, h6 {
 }
 .project-link:hover span {
   transform: translate(2px, -2px);
+}
+
+/* ---------- Projects: apps on Google Play ---------- */
+
+.projects-apps {
+  margin-bottom: clamp(3rem, 6vw, 4.5rem);
+}
+.projects-apps-intro {
+  max-width: 46rem;
+}
+/* Phone screenshot column beside the text; stacks on small phones. */
+.app-card__layout {
+  display: grid;
+  grid-template-columns: minmax(150px, 34%) minmax(0, 1fr);
+  height: 100%;
+}
+.app-card__media {
+  padding: clamp(1.25rem, 3vw, 1.75rem) 0 clamp(1.25rem, 3vw, 1.75rem) clamp(1.25rem, 3vw, 1.75rem);
+}
+/* Width/height attributes on the <img> reserve the box (no layout shift);
+   height:auto keeps each device's own aspect ratio. The dark border is a bezel. */
+.app-card__shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+  border: 5px solid #0b0d14;
+  background: #000;
+  box-shadow: 0 0 0 1px var(--border-strong), 0 26px 60px -30px rgba(0, 0, 0, 0.85);
+}
+.app-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.app-card__icon {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+.app-card__meta {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--text-faint);
+}
+.app-card__status {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0.9rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.app-card__dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* "Live" pulse: transform + opacity only, so it stays on the compositor. */
+.app-card__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: currentColor;
+  animation: app-live-pulse 2s ease-out infinite;
+}
+@keyframes app-live-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+:root[data-theme='light'] .app-card__status {
+  color: #047857;
+  background: rgba(4, 120, 87, 0.08);
+  border-color: rgba(4, 120, 87, 0.3);
+}
+@media (max-width: 575.98px) {
+  .app-card__layout {
+    grid-template-columns: 1fr;
+  }
+  .app-card__media {
+    display: flex;
+    justify-content: center;
+    padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1.25rem, 3vw, 1.75rem) 0;
+  }
+  .app-card__shot {
+    max-width: 190px;
+  }
+}
+
+/* ---------- Projects: spotlight card (a featured project WITH a preview) ---------- */
+
+.project-spotlight {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+.project-spotlight__media {
+  /* Centred against the (taller) text column so no empty band sits under it. */
+  align-self: center;
+  padding: clamp(1.25rem, 3vw, 1.75rem) 0 clamp(1.25rem, 3vw, 1.75rem) clamp(1.25rem, 3vw, 1.75rem);
+}
+/* A browser window drawn in CSS around the screenshot: a toolbar with the
+   three traffic-light dots, no extra markup or images. */
+.browser-frame {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  background: #0b0e18;
+  box-shadow: 0 30px 70px -36px rgba(0, 0, 0, 0.85);
+}
+.browser-frame::before {
+  content: '';
+  display: block;
+  height: 26px;
+  border-bottom: 1px solid var(--border);
+  background:
+    radial-gradient(circle at 16px 50%, #ff5f57 4px, transparent 4.5px),
+    radial-gradient(circle at 32px 50%, #febc2e 4px, transparent 4.5px),
+    radial-gradient(circle at 48px 50%, #28c840 4px, transparent 4.5px),
+    var(--surface-2);
+}
+.browser-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 991.98px) {
+  .project-spotlight {
+    grid-template-columns: 1fr;
+  }
+  .project-spotlight__media {
+    padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1.25rem, 3vw, 1.75rem) 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-card__dot::after {
+    animation: none;
+  }
 }
 
 .project-card--lab {

@@ -302,111 +302,119 @@ const CinematicIntro: React.FC<CinematicIntroProps> = ({
   const lastName = name.split(' ').slice(1).join(' ');
 
   return (
-    <div
-      ref={rootRef}
-      className={`cinematic-intro${inView ? '' : ' is-offscreen'}${enabled ? '' : ' cinematic-intro--calm'}`}
-      aria-hidden="true"
-    >
-      {/* Slow-drifting curved line-work, the deepest background layer. */}
-      <FloatingPaths />
-      {/* Interactive constellation mesh over it — reacts to cursor velocity
-          (shockwaves) across the laptop/scroll area. rAF halts when off-screen. */}
-      <ConstellationGrid active={inView} />
+    // GSAP's pin wraps the pinned root in a .pin-spacer, MOVING it in the DOM.
+    // React must never have to remove a node GSAP moved: when the page unmounted
+    // with no wrapper above it (PageTransition renders none under reduced motion)
+    // React's removeChild threw and the WHOLE app went blank on the first nav
+    // click from Home (desktop + reduced motion; reproduced live 2026-12-21).
+    // This plain host is the node React adds and removes; the spacer lives inside.
+    <div className="cinematic-intro-host">
+      <div
+        ref={rootRef}
+        className={`cinematic-intro${inView ? '' : ' is-offscreen'}${enabled ? '' : ' cinematic-intro--calm'}`}
+        aria-hidden="true"
+      >
+        {/* Slow-drifting curved line-work, the deepest background layer. */}
+        <FloatingPaths />
+        {/* Interactive constellation mesh over it — reacts to cursor velocity
+            (shockwaves) across the laptop/scroll area. rAF halts when off-screen. */}
+        <ConstellationGrid active={inView} />
 
-      {/* Headline: "I am / Naseeruddin Shaik" */}
-      <div className="cine-hero-text">
-        {/* iPhone-setup style greeting, cycling languages in a handwriting
-            script, above the role kicker. */}
-        <span className="cine-line hello-greeting-line">
-          <HelloGreeting />
-        </span>
-        <span className="cine-line cine-kicker">{role}</span>
-        <h1 className="cine-line cine-headline">
-          <span className="cine-headline__lead">I am</span>
-          {/* Star-wipe reveal on the name — IDENTICAL to the loading screen's
-              brand reveal (same colour, delay, duration, and NO extra entrance
-              animation): the text is unveiled purely by the clip that tracks the
-              ribbon edge, so the letters appear exactly in step with the wipe.
-              The only difference is waitForIntro, which holds it until the
-              loading curtain has opened so it plays in view. The headline's
-              scroll-lunge still runs later on the parent. */}
-          <BlockWipeText
-            className="cine-headline__name cine-headline__name--wipe"
-            blockColor="var(--accent-2)"
-            delay={0.15}
-            // Slower than the loading brand's 0.6s ON PURPOSE: this line is ~2.2x
-            // wider (885px vs 401px), so an identical duration makes the ribbon
-            // travel more than twice as fast. 1.15s gives roughly the same
-            // left-to-right SPEED, which is what reads as "matching".
-            duration={1.15}
-            waitForIntro
-          >
-            {name}
-          </BlockWipeText>
-        </h1>
-        <span className="cine-line cine-scrollcue">Scroll to open ↓</span>
-      </div>
+        {/* Headline: "I am / Naseeruddin Shaik" */}
+        <div className="cine-hero-text">
+          {/* iPhone-setup style greeting, cycling languages in a handwriting
+              script, above the role kicker. */}
+          <span className="cine-line hello-greeting-line">
+            <HelloGreeting />
+          </span>
+          <span className="cine-line cine-kicker">{role}</span>
+          <h1 className="cine-line cine-headline">
+            <span className="cine-headline__lead">I am</span>
+            {/* Star-wipe reveal on the name — IDENTICAL to the loading screen's
+                brand reveal (same colour, delay, duration, and NO extra entrance
+                animation): the text is unveiled purely by the clip that tracks the
+                ribbon edge, so the letters appear exactly in step with the wipe.
+                The only difference is waitForIntro, which holds it until the
+                loading curtain has opened so it plays in view. The headline's
+                scroll-lunge still runs later on the parent. */}
+            <BlockWipeText
+              className="cine-headline__name cine-headline__name--wipe"
+              blockColor="var(--accent-2)"
+              delay={0.15}
+              // Slower than the loading brand's 0.6s ON PURPOSE: this line is ~2.2x
+              // wider (885px vs 401px), so an identical duration makes the ribbon
+              // travel more than twice as fast. 1.15s gives roughly the same
+              // left-to-right SPEED, which is what reads as "matching".
+              duration={1.15}
+              waitForIntro
+            >
+              {name}
+            </BlockWipeText>
+          </h1>
+          <span className="cine-line cine-scrollcue">Scroll to open ↓</span>
+        </div>
 
-      {/* The laptop */}
-      <div className="cinematic-intro__stage">
-        <div className="cine-laptop">
-          {/* Lid / screen (rotates open) */}
-          <div ref={screenRef} className="cine-laptop__screen">
-            <div className="cine-screen-glow" aria-hidden="true" />
-            <span className="cine-screen__sheen" aria-hidden="true" />
-            <div className="cine-screen-content">
-              <div className="cine-scr">
-                <div className="cine-scr__media">
-                  <img src={photoSrc} alt={photoAlt} className="cine-scr__photo" />
-                </div>
-                <div className="cine-scr__body">
-                  <span className="cine-scr__name">
-                    {firstName} <span className="cine-scr__name-accent">{lastName}</span>
-                  </span>
-                  <p className="cine-scr__tagline">{tagline}</p>
-                  <p className="cine-scr__summary">{summary}</p>
-                  <div className="cine-scr__stats">
-                    {metrics.map((m) => (
-                      <div className="cine-stat" key={m.label}>
-                        <span className="cine-stat__value">
-                          {m.value}
-                          {m.suffix ?? ''}
-                        </span>
-                        <span className="cine-stat__label">{m.label}</span>
-                      </div>
-                    ))}
+        {/* The laptop */}
+        <div className="cinematic-intro__stage">
+          <div className="cine-laptop">
+            {/* Lid / screen (rotates open) */}
+            <div ref={screenRef} className="cine-laptop__screen">
+              <div className="cine-screen-glow" aria-hidden="true" />
+              <span className="cine-screen__sheen" aria-hidden="true" />
+              <div className="cine-screen-content">
+                <div className="cine-scr">
+                  <div className="cine-scr__media">
+                    <img src={photoSrc} alt={photoAlt} className="cine-scr__photo" />
                   </div>
-                  <div className="cine-scr__cta">
-                    <button type="button" className="cine-btn cine-btn--primary" onClick={onViewProjects}>
-                      View projects
-                    </button>
-                    <button type="button" className="cine-btn cine-btn--ghost" onClick={onContact}>
-                      Get in touch
-                    </button>
+                  <div className="cine-scr__body">
+                    <span className="cine-scr__name">
+                      {firstName} <span className="cine-scr__name-accent">{lastName}</span>
+                    </span>
+                    <p className="cine-scr__tagline">{tagline}</p>
+                    <p className="cine-scr__summary">{summary}</p>
+                    <div className="cine-scr__stats">
+                      {metrics.map((m) => (
+                        <div className="cine-stat" key={m.label}>
+                          <span className="cine-stat__value">
+                            {m.value}
+                            {m.suffix ?? ''}
+                          </span>
+                          <span className="cine-stat__label">{m.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="cine-scr__cta">
+                      <button type="button" className="cine-btn cine-btn--primary" onClick={onViewProjects}>
+                        View projects
+                      </button>
+                      <button type="button" className="cine-btn cine-btn--ghost" onClick={onContact}>
+                        Get in touch
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Keyboard base */}
-          <div className="cine-laptop__base" aria-hidden="true">
-            <div className="cine-laptop__hinge" />
-            <div className="cine-laptop__keyboard">
-              {Array.from({ length: 60 }).map((_, i) => {
-                // row + col drives a diagonal neon wave across the RGB keyboard.
-                const col = i % 15;
-                const row = Math.floor(i / 15);
-                return (
-                  <span
-                    className="cine-key"
-                    key={i}
-                    style={{ '--k': col + row } as React.CSSProperties}
-                  />
-                );
-              })}
+            {/* Keyboard base */}
+            <div className="cine-laptop__base" aria-hidden="true">
+              <div className="cine-laptop__hinge" />
+              <div className="cine-laptop__keyboard">
+                {Array.from({ length: 60 }).map((_, i) => {
+                  // row + col drives a diagonal neon wave across the RGB keyboard.
+                  const col = i % 15;
+                  const row = Math.floor(i / 15);
+                  return (
+                    <span
+                      className="cine-key"
+                      key={i}
+                      style={{ '--k': col + row } as React.CSSProperties}
+                    />
+                  );
+                })}
+              </div>
+              <div className="cine-laptop__trackpad" />
             </div>
-            <div className="cine-laptop__trackpad" />
           </div>
         </div>
       </div>

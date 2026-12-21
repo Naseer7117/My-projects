@@ -50,6 +50,7 @@ function setupReveal(): () => void {
   const targets = Array.from(
     document.querySelectorAll<HTMLElement>('[data-reveal]')
   ).filter((el) => !el.classList.contains('is-in') && el.dataset.revealWired !== '1');
+  if (!targets.length) return () => {}; // nothing new — don't spin up an observer
 
   const groupCounter = new Map<Element, number>();
   targets.forEach((el) => {
@@ -128,33 +129,41 @@ export function useScrollReveal(routeKey: string): void {
 
     // setupReveal() only observes the [data-reveal] elements present WHEN IT RUNS
     // and each observer instance is single-shot (unobserves on reveal). On a
-    // client-side navigation the new page's DOM is not reliably in place at the
-    // first frame — the scan overlay + smooth-scroll-to-top + React's commit can
-    // land the new content a beat later, so a single pass observed the OUTGOING
-    // page's stale nodes and the new page's content stayed hidden until a reload.
+    // client-side navigation the new page is NOT in the DOM when this effect
+    // runs: PageTransition's AnimatePresence mode="wait" mounts it only after the
+    // outgoing page's exit animation. The old fix guessed with passes at
+    // 120/360/700ms — Firefox (and any slow device) leaving the long-scroll Home
+    // mounted the new page after the last guess, so About/Skills/Contact stayed
+    // invisible until a reload (reproduced 2026-12-21, scripts/verify/cross-browser.js).
     //
-    // Fix: run setupReveal on a few staggered passes so whichever pass catches
-    // the settled DOM wires up the reveals. Each pass reveals on-screen content
-    // immediately (rect check inside setupReveal) and observes the rest; passes
-    // skip already-revealed / already-observed nodes, so re-running is cheap and
-    // idempotent.
+    // Fix: run a pass whenever reveal targets are actually inserted (one
+    // MutationObserver on the page shell), plus one after first paint for the
+    // initial load. Passes skip already-revealed / already-observed nodes, so
+    // re-running is cheap and idempotent.
     const cleanups: Array<() => void> = [];
-    const timers: number[] = [];
     const runPass = () => cleanups.push(setupReveal());
 
     let inner = 0;
     const outer = requestAnimationFrame(() => {
       inner = requestAnimationFrame(runPass); // after first paint
     });
-    // Extra passes to survive the navigation/scan/scroll race above.
-    timers.push(window.setTimeout(runPass, 120));
-    timers.push(window.setTimeout(runPass, 360));
-    timers.push(window.setTimeout(runPass, 700));
+    let queued = 0;
+    const hasTarget = (n: Node) =>
+      n instanceof Element && (n.matches('[data-reveal]') || n.querySelector('[data-reveal]') !== null);
+    const mo = new MutationObserver((records) => {
+      if (queued || !records.some((r) => Array.from(r.addedNodes).some(hasTarget))) return;
+      queued = requestAnimationFrame(() => {
+        queued = 0;
+        runPass();
+      });
+    });
+    mo.observe(document.querySelector('.page-shell') ?? document.body, { childList: true, subtree: true });
 
     return () => {
+      mo.disconnect();
+      cancelAnimationFrame(queued);
       cancelAnimationFrame(outer);
       cancelAnimationFrame(inner);
-      timers.forEach(clearTimeout);
       cleanups.forEach((fn) => fn());
     };
   }, [routeKey]);

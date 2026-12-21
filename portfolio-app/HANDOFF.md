@@ -22,19 +22,31 @@
 - **What**: Personal portfolio site for **Naseeruddin Shaik** (Software Engineer —
   Java/Spring Boot backend, moving into data science). All real career facts and
   copy live in ONE typed file: `src/content/portfolio.ts` (exports `portfolioData`
-  and `navItems`; note its banner comment says "portfolioData.ts" — stale name,
-  the real file is `portfolio.ts`).
+  and `navItems`). Projects page = Google Play apps (`projects.apps`) + featured
+  cards (with an `image` → full-width spotlight; with `flows` → half-width card
+  with a "how it works" chip diagram; else 3-column grid; `tag` = badge text) +
+  labs + process. The owner's other work (Android-Apps, kuku_kebabs, Trading = "Trade
+  Desk", MASKA, LAW_FooT_AI, TG_Projects) lives in sibling folders under
+  `D:\Projects\` — see the 2026-12-18 logs for what is and isn't featured, and why.
+- **Social preview**: `public/og-image.jpg` (1200×630, rendered by
+  `scripts/og-image.js` on the 9333 Chrome) + og/twitter image tags and a
+  schema.org `Person` ld+json block in `public/index.html`.
 - **Stack**: React 19.2 + TypeScript 4.9.5 + Create React App (react-scripts 5.0.1,
   NOT Vite/Next) + framer-motion 12.42.2 + Bootstrap 5.3 CSS. Custom hash router
   (`useHashRoute`) — no router library, so no SPA-redirect config is needed.
 - **Layout**: monorepo `My-projects` (GitHub: Naseer7117/My-projects); the site is
   the `portfolio-app/` folder. `netlify.toml` at monorepo root builds/publishes
-  ONLY portfolio-app. Owner deploys by pushing (they described the host as Vercel;
-  the checked-in config is Netlify — either way: **push = deploy**, so never push
-  without the owner's go-ahead).
+  ONLY portfolio-app. The live host is **Vercel**
+  (https://naseeruddin-shaik.vercel.app): it builds **Production from `main`**,
+  and every `master` push only gets a Preview (GitHub deployments API, checked
+  2026-12-21; `netlify.toml` is not what serves the live site). **Push = deploy**,
+  so never push without the owner's go-ahead.
 - **Branches**: day-to-day work and "lock it in" commits happen on `master`;
-  `main` is origin's default and the two get merged for deploys. The owner
-  handles merging/pushing — never switch or merge branches without asking.
+  `main` is origin's default and the production branch — it gets `master` merged
+  (PRs #20–22) or fast-forwarded (2026-12-21) for deploys. Never switch, merge or
+  push branches without the owner's go-ahead. Git Credential Manager holds more
+  than one GitHub account, so push explicitly as the owner's:
+  `git -c credential.username=Naseer7117 push origin master` (likewise `master:main`).
 - **Path aliases**: `tsconfig.json` sets `baseUrl: "src"` — bare imports like
   `'content/portfolio'`, `'lib/companionConfig'` resolve under `src/`.
 - **Commands** (run in `portfolio-app/`):
@@ -52,7 +64,8 @@
 ## 2. Working agreements (how the owner likes to work)
 
 - Ask before destructive/irreversible ops (git stash/reset, deletes); committing
-  is done when they say "lock it in"; **they** push (push = live deploy).
+  is done when they say "lock it in"; **they** push (push = live deploy) unless
+  they explicitly ask Claude to put it live (2026-12-21: "make them all go live").
 - Quality bar: "five polished behaviors over twenty mediocre ones" — depth over
   breadth, always. Don't add features beyond what was asked.
 - Verify visually, not just by gates — they check the live site on desktop AND
@@ -266,6 +279,18 @@ Visual checks are done via Chrome DevTools Protocol against `npm start`:
   a tab via `PUT /json/new`, drive it over the DevTools WebSocket.
   `verify-size-bump.js` / `verify-animated-idle.js` are the current pattern;
   `verify-safe-zones.js` is older (fixed sleeps — prefer polling).
+- **Cross-browser, before every go-live:** `npm run build`, then
+  `node scripts/verify/cross-browser.js build` (or pass the live URL), with
+  `PLAYWRIGHT_CORE` set to a playwright-core install — one lives in
+  `D:\Projects\kuku_kebabs\frontend\node_modules\playwright-core` (v1.64.1; its
+  Firefox 157 + WebKit 27.2 builds are in `%LOCALAPPDATA%\ms-playwright`). 15
+  configs: Chrome/Edge/Brave/Firefox/WebKit desktops, iPhone 15 + SE, iPad,
+  Pixel 7, Galaxy S9+ (320px), Firefox Android, a 4-core/4GB phone (lightweight
+  hero tier), reduced motion on desktop + iPhone. PASS = scrolls to the bottom,
+  all sections/components present, images loaded, nothing on screen left hidden,
+  no horizontal overflow, 0 console/network errors, all 4 nav pages render.
+  WebKit on Windows is software-rendered (~1–3 fps): use it for correctness,
+  never for frame-rate numbers.
 - Triggering states deterministically: **walk** — viewport ≥1536px wide, then
   wait out one idle hold (3.5–7s), or navigate routes for a context beat;
   **wave/high-five** — synthesize `Input.dispatchMouseEvent` mouseMoved to
@@ -284,6 +309,38 @@ Visual checks are done via Chrome DevTools Protocol against `npm start`:
     tolerance, not strict equality.
 
 ## 7. Work queue (next session starts here)
+
+**🔴 OWNER ACTIONS from the 2026-12-18 audit (outside this app, but they affect
+how recruiters see the owner) — do NOT do these without the owner's explicit go-ahead:**
+1. **Private repo-hygiene to-dos (owner only).** Deliberately NOT written here —
+   this repo is public. They were reported to the owner in chat on 2026-12-18 and
+   are kept in Claude's local memory (`repo-security-todos`). Never write such
+   details into a committed file.
+2. *(merged into 1)*
+3. **Placement deadline passed**: the old copy said offers must be confirmed by
+   2 Dec 2026; it was removed on 2026-12-18. Confirm the real status (placement
+   secured? window still open?) and update `hero.availabilityNote`,
+   `contact.availability`/`schedule` and `about.biography[0]` to match.
+4. CV + cover-letter PDFs (`public/docs/`) don't mention the Play apps or KuKu —
+   regenerate (old generator scripts lived in `%TEMP%/claude/cvgen/`, may be gone).
+5. Content to confirm: OK to name KuKu Kebab House publicly? Contact phone is a
+   +91 number (UK recruiters expect a UK one). Personal Instagram/Facebook in the
+   footer orbit on a recruiter-facing site.
+6. Keep `projects.apps[].release` ("v1.8.1 · updated Dec 2026") in step with each
+   store release.
+7. **Trade Desk + MASKA cards (added 2026-12-18, 2nd session):** both repos are
+   NOT on GitHub (Trading deploys to its own server remote; MASKA is local-only),
+   so the cards say "demo on request". Before either goes public: Trading's
+   working repo holds personal and server details — publish a curated copy,
+   never the working repo. MASKA's PROGRESS.md
+   (16 Dec) says the **Kaggle notebook was untested** (needed phone verification)
+   — owner says it runs now; confirm once. **Never add P&L, balances or "profit"
+   wording to the Trade Desk card** — demo account only.
+8. Link-preview card text (`scripts/og-image.js`) repeats facts: "2 apps live on
+   Google Play", "open to work". Regenerate it when those change.
+9. Before every go-live run `scripts/verify/cross-browser.js` (§6), then have the
+   owner open the live site on a real iPhone — the Windows WebKit build can't
+   judge animation smoothness, only correctness.
 
 **Biggest open win — RE-ENCODE THE MASCOT CLIPS (owner's call, awaits go-ahead).**
 `public/assets/mascot/` = **~9.6MB** across 18 WebPs, the dominant payload and
@@ -321,8 +378,136 @@ Related: gate mobile clip warmup to only the clips the corner buddy plays.
 
 ## 8. Session log
 
+- **2026-12-21** — **Went live after a cross-browser sweep; 2 bugs that were ON
+  THE LIVE SITE fixed.** Owner: "make them all go live and check every browser and
+  every version". Steps: (1) **Privacy scrub before publishing** — the 2026-12-18
+  notes had put credential/keystore locations, server/account details and an
+  excluded project's description into this PUBLIC file; moved to Claude's local
+  memory (`repo-security-todos`); §7 item 1 now only points there. (2) **New
+  `scripts/verify/cross-browser.js`** (Playwright; installed Chrome/Edge/Brave
+  159 + Playwright Firefox 157 + WebKit 27.2 — 15 configs, see §6). It found:
+  **BUG 1 — nav pages blank in Firefox + Safari (iPhone/iPad/Mac).**
+  About/Skills/Projects/Contact opened from the nav stayed at opacity 0:
+  `useScrollReveal` guessed when the new page mounts (passes at rAF/120/360/700ms)
+  but PageTransition's `AnimatePresence mode="wait"` mounts it only after the old
+  page's exit — later than 700ms on any slow engine/device. Fix: a
+  MutationObserver on `.page-shell` runs a pass when `[data-reveal]` nodes are
+  actually inserted (timers removed); `setupReveal` returns early when nothing is new.
+  **BUG 2 — the WHOLE APP went blank on the first nav click from Home (desktop
+  + reduced motion).** GSAP's pin wraps `.cinematic-intro` in a `.pin-spacer`,
+  moving it; under reduced motion PageTransition renders no wrapper, so React's
+  `removeChild` hit the moved node ("not a child of this node") and unmounted
+  everything. Reproduced on the live site. Windows "Animation effects: off" =
+  reduced motion, so likely common on lab/office PCs. Fix: React-owned
+  `<div className="cinematic-intro-host">` around the pinned root (GSAP's
+  recommended React pattern) — **never pin a node React must remove directly.**
+  **Static compat (build output):** every backdrop-filter / mask /
+  background-clip:text has its -webkit- twin; no :has / color-mix / oklch /
+  @container / dvh / @layer; newer JS APIs (Intl.Segmenter, OffscreenCanvas,
+  requestIdleCallback) are feature-detected → fine back to Safari 15.6, Chrome
+  105, Firefox 115. `inset` / `aspect-ratio` / flex `gap` have no fallback (2021+
+  browsers; only ancient engines like old UC Browser miss them).
+  **Result: 15/15 PASS on the final build** (scroll to bottom, every section, 0
+  hidden on screen, 0 broken images, 0 overflow at 320–1920px, 0 console/network
+  errors, all 4 nav pages, light theme). WebKit-on-Windows renders at ~0.5–2.5 fps,
+  so the cinematic intro takes ~12s there (proved it completes: all `.cine-line`
+  reach opacity 1) — a test-machine limit, not a Safari bug; check the live site on
+  a real iPhone. Off-screen lazy images legitimately stay deferred in that slow
+  WebKit — the test counts on-screen images only, plus any broken image.
+  **Deploy:** committed on `master`, pushed as `Naseer7117`; `main` fast-forwarded
+  (its tree equalled master's) → Vercel Production. Files: useScrollReveal.ts,
+  CinematicIntro.tsx, scripts/verify/cross-browser.js (new), README, HANDOFF.
+
+- **2026-12-18 (2nd session)** — **Trade Desk + MASKA (Kaggle/Colab) added; link
+  preview + SEO.** Owner asked to feature "the trade desk" and "the AI model we run
+  on Kaggle and Colab", plus more ways to impress. Sources (read, not guessed):
+  `D:\Projects\Trading` (AGENTS.md §2–7x, README, deploy/update.sh — 42 commits,
+  ~8k lines stdlib Python) and `D:\Projects\MASKA` (README, PROGRESS.md, brain.py,
+  safety.py, notebooks/ — ~2.2k lines Python). The Kaggle/Colab "model" = MASKA's
+  two notebooks: Gemma 4 12B (Colab T4) and Qwen3.6 27B (Kaggle 2×T4) via Ollama
+  with an OpenAI-compatible endpoint INSIDE the notebook (both platforms forbid
+  serving a free runtime outward — the card says so).
+  **Framing rules applied:** Trade Desk = research platform on an exchange DEMO
+  account — no P&L, no exchange name, only the research platform is described;
+  credit the open-source bases (MASKA = native Windows build of the MIT
+  Freefall design; Hermes = open-source Telegram agent). Facts used: test gate
+  (fixed split, fees+funding, ≥30 test trades, coin/family breadth, set before
+  results); 0/34 intraday variants survive fees; bb-1d passed incl. 8 unseen
+  coins; stdlib RFC 6455 websocket over 260+ perps; 1% risk + caps + drawdown
+  throttle + exchange stops; AI office proposes JSON rules, gate decides;
+  systemd + self-tested deploy with auto-rollback; Hermes sandboxed as its own
+  Linux user. MASKA: fast vision + 35B MoE with provider/role fallback, faster-
+  whisper + Kokoro, safety gate + Esc-twice stop, 10/10 desktop scenarios
+  (PROGRESS table), SQLite memory, keys in Credential Manager.
+  **Code:** `FeaturedProject.tag` (badge text) + `flows` (`ProjectFlow` rows →
+  `.project-flow__steps` chips with a border-drawn chevron in each chip's right
+  margin — empty `content`, so screen readers skip it); half-width `col-lg-6` for
+  flow cards; featured row `justify-content-center`. Order: KuKu (spotlight, +
+  Architecture flow) → Trade Desk | MASKA → SIA backend | SIA tests | portfolio.
+  **Content:** tagline "…ships full-stack, Android and AI projects…"; summary,
+  intro, spotlights, About bio + timeline ("Independent Developer — Android,
+  Full-Stack & AI" + 4th detail); stat Data → "AI & Data · Python · SQL · LLMs";
+  Skills cluster 4 → "Data, AI & Cloud"; toolchain 6 groups (new "AI & Data",
+  Oracle Cloud + Linux/systemd under Data & Cloud); service "Data & AI work".
+  **Impressions:** `public/og-image.jpg` + og:image/twitter:image (there was NO
+  preview image before — LinkedIn/WhatsApp showed text only); `Person` ld+json
+  (sameAs GitHub/LinkedIn/Play); manifest.json no longer "Create React App
+  Sample". **Verified:** tsc/eslint/tests (2/2)/build green (CSS +168 B); CDP on
+  dev server: layout 1/2/3, 4 flows with 0 chip overlap, badges, 0 console
+  errors, overflowX 0 on all pages at 1440 + 390, light theme, 6 toolchain cols,
+  og:image + ld+json (3 sameAs) in the built index.html. Nothing committed/pushed.
+
+- **2026-12-18** — **Recruiter upgrade: real projects from GitHub + Google Play.**
+  Owner asked for a job-ready portfolio built from their real repos and published
+  apps. AUDIT: browser GitHub session verified as `Naseer7117`; all 12 repos read
+  (private ones via the signed-in session, local clones in `D:\Projects\`). Play
+  Console: no developer account was reachable from the signed-in browser
+  (NOTHING was created); the PUBLIC store listings were used as the verified
+  source instead.
+  **Featured:** Torche (`com.sklabs.torcheapp`, v1.8.1, Tools, Premium subs) and
+  DriveCam (`com.sklabs.drivecam`, v1.2, Photography) — both live under developer
+  name "S_K Labs Tech", code in private `Android-Apps` (`dev` branch); KuKu Kebabs
+  (private `kuku_kebabs`: Spring Boot 4 + PostgreSQL + 4 React/TS apps incl.
+  Electron; 41 API + 29 unit + Playwright/axe tests). Its CUSTOMER WEBSITE is live
+  at kuku-kebabs.vercel.app but the backend is NOT hosted yet (login/ordering don't
+  work there — the card says so). **kukukebab.co.uk is a DIFFERENT agency's site
+  ("Tulshi IT Solutions") — never credit it to the owner.**
+  **Excluded (and why):** TG_Projects = the telegrambot (§2); LAW_FooT_AI = not
+  featured (reason in Claude's local memory; owner may override); Office-Learn /
+  Home-Learn = study notes; Composs = unpublished compass app
+  (its compass now lives in Torche); IOS-Apps / Windows-Software empty; US_RD = one
+  workflow file; Wallpapers = images; My-projects `Java/` + `Python/` upload
+  utilities = not portfolio material (work queue 🔴1).
+  **Code:** `types` gained `Picture` (src/alt/width/height → no CLS), `PublishedApp`,
+  `FeaturedProject.image`/`codeNote`, `ProjectsContent.apps`/`appsIntro`.
+  ProjectsPage: new "Published on Google Play" section (`.app-card`: phone-bezel
+  screenshot, icon, pulsing "Live on Google Play" pill — compositor-only, off under
+  reduced-motion — "What it does" / "How it's built", store link); a featured
+  project WITH an `image` renders as a full-width `.project-card--spotlight` (image
+  in a CSS-drawn `.browser-frame`, centred against the text); `ProjectBody`/
+  `BulletList`/`TechRow` shared in-file so grid cards keep their exact old DOM.
+  SkillsPage: clusters `col-md-6 col-xl-3` (4 clusters; new `.cluster-4` amber),
+  toolchain `col-sm-6 col-md-4 col-lg` (5 groups). Assets: `src/images/projects/`
+  (5 WebP, ~77KB, lazy-loaded): app icons + screenshots from the Play listing /
+  Play Console export folder, KuKu captured from the live Vercel site.
+  **Content (all verified against repos/listings):** hero tagline/summary/intro
+  mention the apps + restaurant system; metric "40h available" → "2 apps live on
+  Google Play"; stat Cloud → Mobile; Google Play developer link in hero + contact
+  socials; About: "2025 — present · Independent Developer" timeline entry + bio
+  paragraph; Skills: Mobile & Front-end cluster, Kotlin/TS/Spring Security/Flyway/
+  Playwright/Vitest; Projects: KuKu spotlight first, SIA cards' fake "View code"
+  (pointed at the GitHub profile root) → `codeNote`, portfolio card no longer
+  claims "no UI kit" (it uses Bootstrap); lab "See certifications" → `#skills`
+  (was `#contact`); new "Mobile apps" service. **Stale facts fixed:** removed
+  "offers need confirming by 2 Dec 2026" (passed); "Available immediately"
+  contradicted the placement window → real dates; meta "MSc (2027)" → 2028.
+  VERIFIED: tsc + eslint + tests 2/2 + build green; CDP (9333) desktop 1440 +
+  mobile 390, dark + light: 2 app cards + spotlight + 3 grid cards, all 5 images
+  load, 0 console/network errors, 0 horizontal overflow on all 5 pages at 390;
+  external links 200 (3 Play URLs, Vercel, GitHub). NOT committed.
+
 - **2026-10-19** — **CRITICAL BUG FOUND & FIXED: site showed as "a basic site" on
-  most other people's machines.** Owner reported that on friends' PCs and at his
+  most other people's machines.** Owner reported that on friends' PCs and at their
   university the greeting / footer robot / dots / laptop / scroll animations were
   all missing, across Chrome, Edge AND Brave with DEFAULT settings. Not a Shields
   issue, not a network issue.
@@ -335,7 +520,7 @@ Related: gate mobile clip warmup to only the clips the corner buddy plays.
   live site by spoofing hardware: 4-core/8GB, 4-core/4GB, 2-core/4GB and
   Chromebook profiles ALL rendered the stripped "basic site"; only 8-core/16GB got
   the full one. That `||` with a <=4 threshold excludes most university lab PCs,
-  office desktops and budget laptops — i.e. most of his audience.
+  office desktops and budget laptops — i.e. most of their audience.
   **FIX:** any `pointer: fine` device (mouse/trackpad = a real computer) is now
   NEVER low-power, with no viewport-width condition (the earlier local fix still
   required innerWidth>=900, so a narrow desktop window still failed). For touch
@@ -351,7 +536,7 @@ Related: gate mobile clip warmup to only the clips the corner buddy plays.
   until the owner commits + pushes.
 
 - **2026-10-16 (perf, part 3 — ROOT CAUSE, from the owner's REAL trace).**
-  Owner supplied a DevTools Performance trace from his own machine (RTX 3050).
+  Owner supplied a DevTools Performance trace from their own machine (RTX 3050).
   It named the culprit unambiguously: **`Recalculate Style` = 8,214ms self time
   = 57.7% of the whole trace**, with Rendering (9,253ms) >> Scripting (4,045ms),
   plus Layerize 463ms / Pre-paint 340ms and a "Forced reflow" insight. Also
@@ -436,7 +621,7 @@ Related: gate mobile clip warmup to only the clips the corner buddy plays.
   UK IT job specs; coverage went **~52% → 100%**, WITHOUT inventing experience.
   Owner confirmed he has genuinely used **Postman, Swagger/OpenAPI and GitLab CI**
   (previously missing) — those are now named explicitly. Added only defensible
-  terms already implied by his work: RESTful, microservices, JUnit, unit/regression
+  terms already implied by their work: RESTful, microservices, JUnit, unit/regression
   testing, test case design, debugging, root-cause analysis, RDBMS, joins, stored
   procedures, HTML/CSS/TypeScript, pandas/NumPy, ETL, Linux, Scrum/sprints, code
   reviews, stakeholder communication. **DELIBERATELY EXCLUDED** (owner does not use
@@ -464,7 +649,7 @@ Related: gate mobile clip warmup to only the clips the corner buddy plays.
   — replace with the real deployed URL and regenerate, or the link 404s.
 
 - **2026-10-14** — **Recruiter documents wired in + real metrics from the CV.**
-  Owner supplied his CV, cover letter and the University of Hertfordshire
+  Owner supplied their CV, cover letter and the University of Hertfordshire
   placement letter. Files now live in `public/docs/` (CV, cover letter, placement
   letter JPG) and ship in the production build. New optional type fields:
   `hero.cvUrl | coverLetterUrl | placementLetterUrl` and `contact.documents[]`.
@@ -496,7 +681,7 @@ Related: gate mobile clip warmup to only the clips the corner buddy plays.
   (3) **Availability note + contact** now state the real status: Student visa WITH
   a university placement-year letter = eligible 40 hrs/week in IT/data science —
   this is a genuine differentiator, most students can only do 20h. (4) **MSc dates
-  corrected 2028 → 2027** (the wrong end date made him look unavailable for 2 yrs).
+  corrected 2028 → 2027** (the wrong end date made them look unavailable for 2 yrs).
   (5) **Projects** reframed from job-duty lists into case studies with scope and
   ownership (incl. production incidents). (6) **Testimonials REMOVED** at owner's
   request (unattributed quotes read as filler) — `Testimonial[]` made OPTIONAL in

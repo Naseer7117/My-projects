@@ -2,7 +2,7 @@
  * types.ts — THE "SHAPES" of the content.
  *
  * These TypeScript types describe exactly what fields the content in
- * data/portfolioData.ts must have, and whether each is text (string), a number,
+ * content/portfolio.ts must have, and whether each is text (string), a number,
  * or a list ([]). If you add a field to the content that isn't described here,
  * TypeScript will show an error — that's how it protects you from typos.
  *
@@ -82,15 +82,62 @@ export type Language = {
   level: string;
 };
 
+/** An image plus its intrinsic pixel size. The size is passed to <img
+ * width/height> so the browser reserves the box before the file loads — no
+ * layout shift when it arrives. */
+export type Picture = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+/** One labelled row of a project's "how it works" diagram: the steps render
+ *  as chips joined by arrows (Market data → Signals → Orders). */
+export type ProjectFlow = {
+  label: string;
+  steps: string[];
+};
+
 export type FeaturedProject = {
   title: string;
   subtitle: string;
+  /** Badge above the title, e.g. "AI · LLM agent". Defaults to "Featured". */
+  tag?: string;
   description: string;
+  /** Optional "how it works" diagram. A project with flows (and no image)
+   *  gets a half-width card, because the diagram needs the room. */
+  flows?: ProjectFlow[];
   contributions: string[];
   outcomes: string[];
   tech: string[];
   repoUrl?: string;
   liveUrl?: string;
+  /** Optional preview. A project WITH an image renders as a full-width
+   *  spotlight card (image beside the text); without one it sits in the grid. */
+  image?: Picture;
+  /** Shown where "View code" would be when the source can't be linked
+   *  (client or employer code) — tells a recruiter why there's no repo link. */
+  codeNote?: string;
+};
+
+/** An app published on a store (Google Play). */
+export type PublishedApp = {
+  name: string;
+  tagline: string;
+  description: string;
+  /** Square app icon (rendered at ~60px). */
+  icon: string;
+  screenshot: Picture;
+  storeUrl: string;
+  category: string;
+  /** Release status line, e.g. "v1.8.1 · updated Dec 2026". */
+  release: string;
+  /** What the app does for its users. */
+  features: string[];
+  /** How it's built — the engineering a technical reviewer cares about. */
+  engineering: string[];
+  tech: string[];
 };
 
 export type LabProject = {
@@ -174,6 +221,11 @@ export type SkillsContent = {
 };
 
 export type ProjectsContent = {
+  /** Apps live on Google Play — their own section above "Selected work".
+   *  Optional: the section hides when empty. */
+  apps?: PublishedApp[];
+  /** One-line intro under the apps heading. */
+  appsIntro?: string;
   featured: FeaturedProject[];
   labs: LabProject[];
   process: Workflow[];

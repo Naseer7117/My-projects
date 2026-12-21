@@ -7,22 +7,47 @@
     <meta name="theme-color" content="#0a0d14" />
     <meta
       name="description"
-      content="Naseeruddin Shaik — Software Engineer in London. A year of production Java 17 and Spring Boot, now reading an MSc in Data Science (2027). Available for placements, internships and graduate roles."
+      content="Naseeruddin Shaik — Software Engineer in London. A year of production Java 17 and Spring Boot, two Android apps live on Google Play, Python AI and trading-research projects, and an MSc in Data Science (2028). Seeking a placement year from Jan 2027."
     />
     <meta property="og:title" content="Naseeruddin Shaik — Software Engineer (Java · Spring Boot · Data Science)" />
     <meta
       property="og:description"
-      content="London-based Software Engineer. Production Java 17 / Spring Boot, SQL, test automation — now specialising in data science. Open to placements and graduate roles."
+      content="London-based Software Engineer. Production Java 17 / Spring Boot, two Android apps on Google Play, a Python trading-research platform and a voice AI assistant on local LLMs — now specialising in data science. Open to placements and internships."
     />
     <meta property="og:type" content="website" />
     <!-- Canonical + social preview. Matters once the site is shared: LinkedIn,
-         WhatsApp and Google use these for the title/description card. -->
+         WhatsApp and Google use these for the title/description card. The image
+         must be an ABSOLUTE URL; it is public/og-image.jpg (1200x630). -->
     <meta property="og:url" content="https://naseeruddin-shaik.vercel.app/" />
     <meta property="og:site_name" content="Naseeruddin Shaik" />
+    <meta property="og:image" content="https://naseeruddin-shaik.vercel.app/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Naseeruddin Shaik, Software Engineer in London: 24+ production REST APIs, 2 apps live on Google Play, Python, LLMs and backtesting, MSc Data Science." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Naseeruddin Shaik — Software Engineer (Java · Spring Boot · Data Science)" />
     <meta name="twitter:description" content="London-based Software Engineer. 24+ production REST APIs in Java 17 / Spring Boot for a platform serving 500,000+ users. Seeking a placement year from Jan 2027." />
+    <meta name="twitter:image" content="https://naseeruddin-shaik.vercel.app/og-image.jpg" />
     <link rel="canonical" href="https://naseeruddin-shaik.vercel.app/" />
+    <!-- Structured data: lets Google tie searches for the name to this site and
+         the profiles below. Keep in step with content/portfolio.ts. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Naseeruddin Shaik",
+        "jobTitle": "Software Engineer",
+        "url": "https://naseeruddin-shaik.vercel.app/",
+        "image": "https://naseeruddin-shaik.vercel.app/og-image.jpg",
+        "address": { "@type": "PostalAddress", "addressLocality": "London", "addressCountry": "GB" },
+        "knowsAbout": ["Java", "Spring Boot", "PostgreSQL", "React", "TypeScript", "React Native", "Android", "Python", "Data Science", "Large language models"],
+        "sameAs": [
+          "https://github.com/Naseer7117",
+          "https://www.linkedin.com/in/naseeruddin-shaik-7a3104249/",
+          "https://play.google.com/store/apps/developer?id=S_K+Labs+Tech"
+        ]
+      }
+    </script>
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
     <!-- Fonts are SELF-HOSTED (public/fonts/) rather than loaded from

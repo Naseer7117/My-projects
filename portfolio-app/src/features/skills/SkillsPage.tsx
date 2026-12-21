@@ -2,7 +2,7 @@
  * SkillsPage.tsx — the SKILLS page.
  *
  * Content comes from portfolioData.skills. It renders:
- *   - three "capability" cards (each numbered 01/02/03),
+ *   - the "capability" cards (numbered 01, 02, …; 2×2, four across on wide screens),
  *   - a "Preferred toolchain" card listing tools by category,
  *   - a row of "how I work" workflow cards.
  * Pure display: it loops over the data and shows it.
@@ -31,11 +31,11 @@ const SkillsPage: React.FC<SkillsPageProps> = ({ data, beatEnabled = true, holoB
       <h2 className="section-title text-center mb-5" data-reveal>Capabilities</h2>
       <div className="row g-4 skills-cluster-grid">
         {data.clusters.map((cluster, idx) => (
-          <div className="col-md-4" key={cluster.title} data-reveal>
+          <div className="col-md-6 col-xl-3" key={cluster.title} data-reveal>
             <div className="card soft-card skills-cluster-card h-100" data-tilt="6">
               <div className="card-body">
-                <span className={`skills-cluster-badge-wrapper mb-3 cluster-${(idx % 3) + 1}`}>
-                  <span className={`skills-cluster-badge cluster-${(idx % 3) + 1}`}>
+                <span className={`skills-cluster-badge-wrapper mb-3 cluster-${(idx % 4) + 1}`}>
+                  <span className={`skills-cluster-badge cluster-${(idx % 4) + 1}`}>
                     {String(idx + 1).padStart(2, '0')}
                   </span>
                 </span>
@@ -57,7 +57,7 @@ const SkillsPage: React.FC<SkillsPageProps> = ({ data, beatEnabled = true, holoB
           <h3 className="h5 mb-4">Preferred toolchain</h3>
           <div className="row g-4">
             {data.toolchain.map((item) => (
-              <div className="col-md-3 col-sm-6" key={item.label}>
+              <div className="col-sm-6 col-md-4 col-lg" key={item.label}>
                 <h4 className="h6 text-uppercase text-muted">{item.label}</h4>
                 <ul className="list-unstyled small text-secondary mb-0">
                   {item.items.map((value) => (
