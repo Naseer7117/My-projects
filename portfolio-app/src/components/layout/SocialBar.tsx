@@ -41,6 +41,7 @@ const SocialBar: React.FC<SocialBarProps> = ({ items, className }) => (
         <span
           key={s.platform}
           className={`social-btn social-btn--${s.platform} social-btn--empty`}
+          role="img"
           aria-label={`${SOCIAL_LABELS[s.platform]} — add your link`}
           title={`${SOCIAL_LABELS[s.platform]} — add your link`}
         >

@@ -31,6 +31,14 @@
 - **Social preview**: `public/og-image.jpg` (1200×630, rendered by
   `scripts/og-image.js` on the 9333 Chrome) + og/twitter image tags and a
   schema.org `Person` ld+json block in `public/index.html`.
+- **Resume / recruiter docs**: `public/docs/Naseeruddin-Shaik-CV.pdf` IS the owner's
+  current CV (the URL stays put so shared links work; downloads save as
+  `Naseeruddin_Shaik_Resume.pdf` via the `download` attribute). `RESUME_URL`,
+  `RESUME_FILE`, `PHONE`, `EMAIL` sit at the top of `portfolio.ts`. Shown in the
+  navbar (Resume pill on every page — icon-only at 768–899px so the name stays on
+  one line), the hero (Download resume + View resume) and Contact (download +
+  view). Site copy was aligned to this CV on 2026-12-22: it is the source of
+  truth for career facts (the repos/Play listings add the independent projects).
 - **Stack**: React 19.2 + TypeScript 4.9.5 + Create React App (react-scripts 5.0.1,
   NOT Vite/Next) + framer-motion 12.42.2 + Bootstrap 5.3 CSS. Custom hash router
   (`useHashRoute`) — no router library, so no SPA-redirect config is needed.
@@ -98,7 +106,7 @@ proportions. Any new art/clips must match it — identity drift is a rejection.
 | Cross-feature channels | `src/hooks/interactions/CompanionContext.tsx` | talking handoff (HomePage narration), context-beat requests, celebration requests (nonce-gated). |
 | Container physics | `src/components/effects/CompanionCharacter.tsx` | Wrapper chain `.companion > __stage (cursor tilt) > __squash (stiffness 200/damping 10, deliberately underdamped) > __bob (stride bob −4px·\|sin(π·phase)\| + rock 2° + hop arc) > __float (breathe/drift) > player`. Feet-anchored `transform-origin: 50% 100%`. |
 | Asset layer | `src/components/effects/AnimatedMascotPlayer.tsx` | `POSES` — a single webp-only table (src, `nativeFacing`, `facingMode`, kind 'img'\|'video'); 200ms AnimatePresence crossfade; two-tier preloading (idle+walk+run immediate, rest at browser idle, skipped under Save-Data). **Adding/replacing a state: run the new clip through `scripts/normalize_clips.py` FIRST (see size-lock note), drop the output in `public/assets/mascot/`, add its `POSES` line.** |
-| Clip size lock | `scripts/normalize_clips.py` | Every clip is pre-normalized to ONE canvas aspect (260×360 = 0.722) with the robot's HEAD at a uniform size (head-width invariant — pose-stable, unlike bbox height) and feet/contact on a fixed baseline. The CSS pose box is then a fixed `object-fit: contain; object-position: bottom center` box sized from `--companion-pose-aspect`, so clips can't shrink/grow on swap. Peek is excluded from head-normalization (authored partly off-edge). **Any new clip MUST go through this or it will resize the mascot.** |
+| Clip size lock | `scripts/normalize_clips.py` | Every clip is pre-normalized to ONE canvas aspect (260×360 = 0.722) with the robot's HEAD at a uniform size (head-width invariant — pose-stable, unlike bbox height) and feet/contact on a fixed baseline. The CSS pose box is then a fixed `object-fit: contain; object-position: bottom center` box sized from `--companion-pose-aspect`, so clips can't shrink/grow on swap. Peek is excluded from head-normalization (authored partly off-edge). **Any new clip MUST go through this or it will resize the mascot.** Then `scripts/downscale_clips.py` shrinks it to the SHIPPED size, **195×270** (exactly 0.75×, same aspect, so the size lock and `COMPANION_POSE_ASPECT` hold) — idempotent, keeps per-frame durations + loop count, refuses to write a clip that fails the round-trip check. |
 | Clip playback speed | `scripts/slow_clips.py` | Clips play at their **native ~9fps (116ms/frame)** — the earlier 1.4× slowdown was undone (looked too slow/choppy). `slow_clips.py <factor>` multiplies frame durations and **COMPOUNDS** (each run again), so to change speed compute the factor from the CURRENT speed. ⚠️ Pillow CANNOT read WebP frame durations back (returns None) — the script reads them from the raw WebP ANMF bytes. **Re-running normalize_clips.py resets speed to native — re-apply any slowdown after a re-normalize.** FSM one-shot holds (COMPANION_ARRIVAL_MIN_HOLD_MS, COMPANION_CELEBRATE_MS, COMPANION_SIT_DOWN_MS) are sized to the native durations. |
 | CSS | `src/app/App.css` | `.companion` block, `.companion__scale` (bottom-origin perch scale), mobile overrides, mobile footer reservation. **Mobile perf** (≤767px): `.grain` (mix-blend overlay) and `.beam` (spinning conic-gradient) are `display:none` — costly per-frame GPU repaints, imperceptible on phones. `[data-tilt]` `will-change:transform` is set from `useTilt.ts` only WHILE tilting (was leaked page-life). Fonts load non-render-blocking (`index.html` `media=print`/onload swap). |
 
@@ -204,7 +212,8 @@ mapping with the owner if ambiguous.
      matching `.mp4` crashes the script. ALWAYS eyeball the `-preview.png`
      strip (frames over magenta) before installing — matting failures are
      obvious there.
-3. Install: copy the good `.webp` to `public/assets/mascot/mascot-<state>-anim.webp`.
+3. Install: copy the good `.webp` to `public/assets/mascot/mascot-<state>-anim.webp`,
+   then run `py -3.12 scripts\downscale_clips.py` (only touches 260×360 clips).
 4. Wire — one line in `ANIMATED_SOURCES` in `AnimatedMascotPlayer.tsx`
    (`kind: 'img'` covers animated WebP), PLUS three checks that are NOT optional:
    - **Facing**: animated variants render in the SAME orientation as their
@@ -291,6 +300,31 @@ Visual checks are done via Chrome DevTools Protocol against `npm start`:
   no horizontal overflow, 0 console/network errors, all 4 nav pages render.
   WebKit on Windows is software-rendered (~1–3 fps): use it for correctness,
   never for frame-rate numbers.
+  **Also 19 "vp-" viewport configs** (Chrome; filter `"^vp-"`): 320→480 phones,
+  phone landscape, 600–1366 tablets both ways, 1280/1536 laptops, 2560, 3440
+  ultrawide, 3840 4K. Layout checks on every config: overlapping elements, text
+  clipped by its box, images out of ratio (these FAIL the run), touch targets
+  <24px and text <12px (reported). Sticky navbar, skip link and the phone bezel
+  border are excluded (they were the false positives).
+- **Interaction QA:** `node scripts/verify/qa.js build` — resume downloads (navbar,
+  hero, mobile menu: right file name, bytes = the CV), View resume, /docs links,
+  nav (hash + tab title + h1), theme persistence, skip link, inert dropdown,
+  contact phone/email = the CV, mobile menu, console errors; prints in-browser
+  CLS/LCP and the worst interaction latency. Expectations sit at its top.
+- **Accessibility:** `node scripts/verify/a11y.js build` (needs `AXE_CORE` = an
+  axe.min.js; Lighthouse ships one) — axe WCAG 2.x A/AA + best practice on all 5
+  pages × desktop/mobile × dark/light with every reveal forced visible.
+  2026-12-22: 0 violations everywhere (was up to 42/page in light theme).
+- **Lighthouse:** `node scripts/verify/lighthouse.js build 3` (`LIGHTHOUSE_CLI` =
+  <lighthouse>/cli/index.js). Serves build/ compressed like Vercel. Read the
+  MEDIAN — single runs swing 10+ points — on an IDLE machine (a parallel build or
+  browser run inflates TBT). A category can come back n/a when Lighthouse's own
+  image gatherer errors (an <img> swapped mid-gather) — re-run.
+- **Finding main-thread hotspots:** trace an idle load with CDP
+  (`Tracing.start`, categories devtools.timeline + disabled-by-default-
+  devtools.timeline.stack) and sum Layout / UpdateLayoutTree durations by their
+  `beginData.stackTrace` top frame; map build positions back with the source maps
+  (trace line/column are 1-based). That is how the 2026-12-22 fixes were found.
 - Triggering states deterministically: **walk** — viewport ≥1536px wide, then
   wait out one idle hold (3.5–7s), or navigate routes for a context beat;
   **wave/high-five** — synthesize `Input.dispatchMouseEvent` mouseMoved to
@@ -310,6 +344,14 @@ Visual checks are done via Chrome DevTools Protocol against `npm start`:
 
 ## 7. Work queue (next session starts here)
 
+**After the next deploy (2026-12-23 changes):**
+- `curl -sI https://naseeruddin-shaik.vercel.app/ | grep -iE "x-frame|referrer|nosniff|permissions"` shows all four headers.
+- `/sitemap.xml` returns XML, not the SPA.
+- The first GitHub Actions run of `portfolio-ci.yml` is green.
+- LinkedIn Post Inspector shows the card.
+
+**Later:** react-scripts (CRA) is deprecated and carries all 72 `npm audit` findings (build toolchain only). Migrating to Vite would clear them; it is a big change, so do it in its own session with the full verify suite.
+
 **🔴 OWNER ACTIONS from the 2026-12-18 audit (outside this app, but they affect
 how recruiters see the owner) — do NOT do these without the owner's explicit go-ahead:**
 1. **Private repo-hygiene to-dos (owner only).** Deliberately NOT written here —
@@ -320,12 +362,15 @@ how recruiters see the owner) — do NOT do these without the owner's explicit g
 3. **Placement deadline passed**: the old copy said offers must be confirmed by
    2 Dec 2026; it was removed on 2026-12-18. Confirm the real status (placement
    secured? window still open?) and update `hero.availabilityNote`,
-   `contact.availability`/`schedule` and `about.biography[0]` to match.
-4. CV + cover-letter PDFs (`public/docs/`) don't mention the Play apps or KuKu —
-   regenerate (old generator scripts lived in `%TEMP%/claude/cvgen/`, may be gone).
-5. Content to confirm: OK to name KuKu Kebab House publicly? Contact phone is a
-   +91 number (UK recruiters expect a UK one). Personal Instagram/Facebook in the
-   footer orbit on a recruiter-facing site.
+   `contact.availability`/`schedule` and `about.biography[0]` to match. (The UH
+   placement letter is no longer published — removed 2026-12-23, see item 10.)
+4. The CV PDF (`public/docs/Naseeruddin-Shaik-CV.pdf` = the owner's current CV,
+   byte-identical to the one they supplied on 2026-12-22) doesn't mention the Play
+   apps, KuKu, Trade Desk or MASKA — the site does. Owner's call whether to add them.
+5. Content to confirm: OK to name KuKu Kebab House publicly? Personal
+   Instagram/Facebook in the footer orbit on a recruiter-facing site (the Facebook
+   link can't be checked automatically — it answers bots with HTTP 400; click it
+   once). The phone is now the CV's UK number (was a +91 one) — resolved 2026-12-22.
 6. Keep `projects.apps[].release` ("v1.8.1 · updated Dec 2026") in step with each
    store release.
 7. **Trade Desk + MASKA cards (added 2026-12-18, 2nd session):** both repos are
@@ -338,21 +383,32 @@ how recruiters see the owner) — do NOT do these without the owner's explicit g
    wording to the Trade Desk card** — demo account only.
 8. Link-preview card text (`scripts/og-image.js`) repeats facts: "2 apps live on
    Google Play", "open to work". Regenerate it when those change.
-9. Before every go-live run `scripts/verify/cross-browser.js` (§6), then have the
-   owner open the live site on a real iPhone — the Windows WebKit build can't
-   judge animation smoothness, only correctness.
+9. Before every go-live run `scripts/verify/cross-browser.js`, `qa.js` and
+   `a11y.js` (§6), then have the owner open the live site on a real iPhone — the
+   Windows WebKit build can't judge animation smoothness, only correctness.
+10. **Placement letter REMOVED 2026-12-23** (owner's instruction): deleted from
+   `public/docs/`, from the hero/Contact links and from every commit in git history
+   (filter-branch + force-push of `master` and `main`). Never re-add personal
+   documents to `public/` — they are world-readable and land in the public repo.
+   GitHub keeps the old commits reachable through the read-only `refs/pull/*` refs
+   until GitHub Support purges them (owner action). Visa/placement copy now says
+   "subject to university approval" instead of claiming 40 hrs/week eligibility.
 
-**Biggest open win — RE-ENCODE THE MASCOT CLIPS (owner's call, awaits go-ahead).**
-`public/assets/mascot/` = **~9.6MB** across 18 WebPs, the dominant payload and
-the #1 mobile-load lever. The clips are 260×360 but display ~104–132px, so they
-oversample 2–3×. A background test (see prior session) confirmed:
-- 230px / q68 → **~5.3MB** (−45%, full retina crispness), or
-- 160px / q65 / 8fps → **~3.3MB** (−65%, still no visible loss at ≤132px).
-Do it INSIDE `scripts/normalize_clips.py` (lower CANVAS_H / quality) so the
-size-lock + head-normalization are preserved. **MUST re-apply native speed
-after** (re-normalize resets to 1×; note Pillow can't read WebP durations —
-read them from raw ANMF bytes). Verify quality visually per clip before keeping.
-Related: gate mobile clip warmup to only the clips the corner buddy plays.
+**Mascot clip re-encode — DONE 2026-12-22:** 9.60 MB → 5.05 MB (−47%) via
+`scripts/downscale_clips.py` (195×270, q75, alpha q70; durations/loops verified).
+Still open: gate mobile clip warmup to only the clips the corner buddy plays.
+
+**Performance — where mobile Lighthouse (54) still loses, MEASURED 2026-12-22**
+(trace attribution in the session log): (a) mobile LCP ~9.5s = the cinematic's
+hello-greeting first paint, behind the lazy cinematic chunk + ~1,400-node
+long-scroll render; (b) TBT ~0.9s = main.js eval + the initial style/layout of
+the whole long page + GSAP reading computed styles ~220× as BlockWipeText's
+~190 spark/dust tweens start (move those particles to WAAPI/CSS to remove it).
+Tried and REJECTED by measurement: `content-visibility:auto` on the stacked Home
+sections (style+layout got WORSE: forced measurements re-enter skipped
+subtrees) and prefetching the cinematic chunk at module load (no change).
+Desktop is 92 (median of 3). Don't chase 90+ on mobile without a design call:
+it would mean a lighter mobile first screen (no lazy cinematic/intro there).
 
 **Also open:**
 1. **Optional regenerations** (seed with `SEED-use-this-image-for-all-clips.png`):
@@ -378,6 +434,98 @@ Related: gate mobile clip warmup to only the clips the corner buddy plays.
 
 ## 8. Session log
 
+- **2026-12-23 (b)** — **Privacy fix + go-live** (owner brief "Mission 3.0", which
+  authorised the deploy). Placement letter removed from the site and git history
+  (§7 item 10); copy that claimed "eligible to work 40 hrs/week" now says
+  "subject to university approval" (hero note, About, education, Contact); Contact
+  "Right to work" row → "Placement". Role list broadened to software, QA/testing,
+  IT support and data. Gates green (tsc, ESLint 0, tests 3/3, build), `qa.js` ALL
+  PASS. Shipped together with the earlier uncommitted 2026-12-22/23 work below.
+
+- **2026-12-23** — **Production-readiness pass (SEO, headers, CI, rollback docs).**
+  Owner brief: production-ready portfolio, LinkedIn overhaul, London job search.
+  NOT committed/pushed (needs the owner's go-ahead). Repo changes only:
+  `public/sitemap.xml` (the one indexable URL, since routes are #hashes; before this,
+  `/sitemap.xml` served the SPA's HTML with a 200); `public/robots.txt` now points
+  at it; `vercel.json` (portfolio-app is the Vercel root: there is no package.json
+  at the repo root) adds nosniff / Referrer-Policy / X-Frame-Options DENY /
+  Permissions-Policy and a one-year immutable cache on `/static/*` (Vercel already
+  forces HTTPS + HSTS preload; checked with curl). `.github/workflows/portfolio-ci.yml`
+  (repo root) runs `npm ci`, tsc, eslint, tests and build with `CI=true`. Locally
+  with CI=true: tsc OK, eslint 0, tests 3/3, build OK (build/ now contains
+  sitemap.xml + robots.txt). README §5 + §12: headers, CI, **Instant Rollback**
+  steps, post-deploy checks (curl, LinkedIn Post Inspector), what's not set up
+  (error reporting, uptime monitor: need an account). Security audit:
+  - no secrets in portfolio-app;
+  - `npm audit` shows 72 findings, all in the react-scripts build toolchain (it sits
+    in `dependencies`, so `--omit=dev` doesn't drop it); nothing runs in the browser;
+  - no dangerouslySetInnerHTML or innerHTML, no forms, no fetch;
+  - every target=_blank has rel=noreferrer.
+  Live LinkedIn previews: the first fetch of the site failed and the retry worked
+  (title + og-image load), so retry once if LinkedIn shows no preview.
+  LAW_FooT_AI is still excluded from all content: its repo shows a hidden
+  (setContentProtection) live-answer overlay tested in "interview simulations".
+  Career material (tracker, tailored CVs, letters, interview prep) lives OUTSIDE
+  this public repo in D:\Projects\Career-London.
+
+- **2026-12-22** — **Resume integration, CV alignment, accessibility to 0 axe
+  violations, CLS fixed, mascot clips −47%, 34-config browser/viewport sweep.**
+  Owner brief: optimise everything, test every device size, integrate the CV
+  (the PDF they supplied is byte-identical to public/docs/Naseeruddin-Shaik-CV.pdf).
+  NOT committed/pushed (needs the owner's go-ahead).
+  **Resume:** navbar Resume pill (every page; the hero sits under the pinned
+  cinematic, so this is the first one a recruiter sees), hero "Download resume"
+  + "View resume", Contact download + view; saves as Naseeruddin_Shaik_Resume.pdf;
+  test in App.test.tsx. **CV alignment:** phone +91 → the CV's +44; "certified
+  in Azure/AWS" → "training/labs" (the CV's words); Salesforce = Trailhead;
+  SIA + freelance bullets, target roles (developer/backend/front-end/QA), skills
+  (R, HTML/CSS, Spring MVC, JDBC, pandas/NumPy), strengths = the CV's
+  methodologies, "Test Automation Suite" naming, B.Tech "7.8 / 10". Unlinked
+  YouTube placeholder ("add your link") removed from the footer.
+  **Privacy:** placement letter redacted (address + student no.) — §7 item 10.
+  **Lighthouse (median of 3; both builds back-to-back on an idle machine with
+  scripts/verify/lighthouse.js — a busy machine reads ~10 points lower):** mobile
+  perf 30 → 54, a11y 92 → 100, BP 100, SEO 100, CLS 0.805 → 0, LCP 13.5 → 9.5s,
+  TBT 1.26 → 0.88s; desktop perf 57 → 92, a11y 92 → 100, CLS 0.862 → 0.008,
+  LCP 2.37 → 1.59s, TBT 205 → 129ms. **Root causes fixed:** (1) CLS: the lazy CinematicIntro had
+  `fallback={null}`, so the hero painted at the top then got shoved a screen down
+  → `.cinematic-intro-placeholder` (100vh) holds the space; (2) PageScan veil/
+  beam moved via `top` (a layout shift every frame) → `translate`; its glitch
+  bands keyframed `top` → transform; (3) LCP kept moving later because
+  HelloGreeting REMOUNTED its <text> per word (each wider word = new LCP) → same
+  elements, `data-cycle` swaps identical keyframe copies (parity from a tick
+  counter so the 23→0 wrap still restarts); (4) BlockWipeText created ~190
+  particles with gsap.set → GSAP read computed style after every write (~190
+  forced recalc/layouts in one long task) → size as plain style + fromTo
+  {immediateRender:false} (identical visuals, particles are CSS opacity:0);
+  (5) ConstellationGrid set ctx.font every frame (forced full style recalc) →
+  once per resize. **A11y:** axe found 20–42 contrast failures/page (near-misses:
+  --text-faint dark #6b7690→#7a85a0, light #6b7490→#5f6884, light --accent
+  #6d5cff→#5b49ea), an aria-label on a role-less span, no <h1> on standalone
+  pages, and the HERO HIDDEN FROM SCREEN READERS (GSAP autoAlpha =
+  visibility:hidden until scrolled → opacity only); collapsed social dropdown
+  was aria-hidden but its links still tabbable → `inert`. Added skip link
+  (button — a #main hash would route), visually-hidden h1 + tab title per page,
+  24px tap targets (hero doc links, project links), small labels ≥0.7rem.
+  Light theme: the phone hamburger icon was near-white on the pale navbar
+  (~1.1:1, axe can't see background-image icons) → navy light-theme icon.
+  Meta description + ld+json knowsAbout now name test automation (CV headline).
+  **Scroll-reveal dead band (real, intermittent — found by the 34-config run):**
+  hidden [data-reveal] elements wait at translateY(44px) and the
+  IntersectionObserver measures that SHIFTED box, so an element whose resting
+  spot was within ~44px above the reveal line (8% from the bottom) sat below it
+  and never revealed until the visitor scrolled on — the hero availability line
+  stayed blank at 768×1024 in 3 of 7 runs (IO log: top 936 vs rest 891). Fix in
+  useScrollReveal: rootMargin bottom = REVEAL_OFFSET_PX − 8% of the viewport (px),
+  and the setup rect check uses the resting position (constants REVEAL_OFFSET_PX
+  = the CSS 44px, REVEAL_BOTTOM_INSET 0.08). 6/6 runs pass after.
+  **Verified:** tsc/eslint/tests 3/3/build green; cross-browser **34/34 PASS** on the final build (0 overflow /
+  overlap / clipped / stretched / hidden-on-screen / <24px targets / console errors /
+  failed requests in every config); qa.js 25/25; a11y.js 0 violations ×20;
+  external links 200 except LinkedIn (999 anti-bot) and Facebook (400 to bots).
+  FPS: headless Chrome on this PC's Intel UHD = 36 fps idle at the cinematic,
+  8–16 fps under synthetic wheel scrolling — SAME before and after (harness
+  limit, see 2026-10-16 notes); 60fps NOT verified — needs real hardware.
 - **2026-12-21** — **Went live after a cross-browser sweep; 2 bugs that were ON
   THE LIVE SITE fixed.** Owner: "make them all go live and check every browser and
   every version". Steps: (1) **Privacy scrub before publishing** — the 2026-12-18

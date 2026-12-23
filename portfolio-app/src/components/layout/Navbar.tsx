@@ -48,9 +48,15 @@ type NavbarProps = {
   heroName: string;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
+  /** Resume PDF — a download link on every page (the hero sits below the
+   *  pinned cinematic on desktop, so this is the first one a recruiter sees). */
+  resumeUrl?: string;
+  resumeFileName?: string;
 };
 
-const Navbar: React.FC<NavbarProps> = ({ items, active, onNavigate, heroName, theme, onToggleTheme }) => {
+const Navbar: React.FC<NavbarProps> = ({
+  items, active, onNavigate, heroName, theme, onToggleTheme, resumeUrl, resumeFileName,
+}) => {
   const [open, setOpen] = React.useState(false);
   const [hovered, setHovered] = React.useState<RouteKey | null>(null);
   const isDesktop = useIsDesktopNav();
@@ -100,6 +106,22 @@ const Navbar: React.FC<NavbarProps> = ({ items, active, onNavigate, heroName, th
                 </button>
               </li>
             ))}
+            {resumeUrl ? (
+              <li className="nav-item">
+                <a
+                  className="nav-link nav-link--resume icon-download"
+                  href={resumeUrl}
+                  download={resumeFileName ?? true}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Download resume (PDF)"
+                  title="Download resume (PDF)"
+                  onClick={() => setOpen(false)}
+                >
+                  <span className="nav-link__label">Resume</span>
+                </a>
+              </li>
+            ) : null}
           </ul>
         </m.div>
       </div>

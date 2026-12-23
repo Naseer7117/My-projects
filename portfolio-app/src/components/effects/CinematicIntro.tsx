@@ -260,7 +260,10 @@ const CinematicIntro: React.FC<CinematicIntroProps> = ({
         )
       : [];
     if (heroPage && heroEls.length) {
-      gsap.set(heroEls, { autoAlpha: 0, y: 60, filter: 'blur(10px)' });
+      // opacity, NOT autoAlpha: autoAlpha sets visibility:hidden, which removed
+      // the hero (the page's <h1>, tagline and CTAs incl. the resume download)
+      // from the accessibility tree until the visitor scrolled. Looks identical.
+      gsap.set(heroEls, { opacity: 0, y: 60, filter: 'blur(10px)' });
       const heroTl = gsap.timeline({
         scrollTrigger: {
           // Anchor to the hero's OWN viewport entry. The laptop is fully faded
@@ -278,7 +281,7 @@ const CinematicIntro: React.FC<CinematicIntroProps> = ({
         },
       });
       heroTl.to(heroEls, {
-        autoAlpha: 1,
+        opacity: 1,
         y: 0,
         filter: 'blur(0px)',
         stagger: 0.15,

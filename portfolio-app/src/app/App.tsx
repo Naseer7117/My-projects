@@ -48,6 +48,9 @@ const initialIntroVariant = (): IntroVariant | null => {
   }
 };
 
+// index.html's title — what Home keeps; other pages get "<Page> — <name>".
+const HOME_TITLE = typeof document === 'undefined' ? '' : document.title;
+
 // Pages that get the scan effect — on first load AND when navigated to.
 const SCAN_ROUTES: RouteKey[] = ['home', 'skills', 'contact'];
 
@@ -182,10 +185,25 @@ const AppShell: React.FC = () => {
   }, [route]);
 
   const isHome = route === 'home';
+  const pageLabel = navItems.find((item) => item.route === route)?.label ?? '';
+
+  // Hash routes all share index.html's <title>; name the tab after the page.
+  React.useEffect(() => {
+    document.title = isHome ? HOME_TITLE : `${pageLabel} — ${hero.name}`;
+  }, [isHome, pageLabel, hero.name]);
 
   return (
     <LazyMotion features={domAnimation} strict>
       <div className="app">
+        {/* Keyboard users skip the nav. A button, not href="#main" — the hash
+            IS the router, so a hash link would navigate Home. */}
+        <button
+          type="button"
+          className="skip-link visually-hidden-focusable"
+          onClick={() => document.getElementById('main')?.focus()}
+        >
+          Skip to content
+        </button>
         {/* The load sequence: the brand intro plays; on scan-enabled pages the
             content behind it is veiled in a "scanned" look (PageScan), and as the
             curtains open a beam sweeps down resolving it to normal. Navigating to
@@ -206,11 +224,16 @@ const AppShell: React.FC = () => {
           heroName={hero.name}
           theme={theme}
           onToggleTheme={toggleTheme}
+          resumeUrl={hero.cvUrl}
+          resumeFileName={hero.cvFileName}
         />
 
         {isHome ? <HeroTicker /> : null}
 
-        <main className="page-shell">
+        <main id="main" className="page-shell" tabIndex={-1}>
+          {/* Home's <h1> is the hero name; the standalone pages open with an h2
+              section title, so give each one a real (screen-reader) h1. */}
+          {isHome ? null : <h1 className="visually-hidden">{`${pageLabel} — ${hero.name}`}</h1>}
           <PageTransition route={route}>
             <ErrorBoundary key={route}>
               {pageRenderers[route]({ data: portfolioData, navigate })}

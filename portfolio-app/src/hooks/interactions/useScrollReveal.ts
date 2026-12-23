@@ -6,7 +6,8 @@ import {
   REVEAL_STAGGER_STEP_MS,
   REVEAL_STAGGER_MAX_STEPS,
   REVEAL_THRESHOLD,
-  REVEAL_ROOT_MARGIN,
+  REVEAL_BOTTOM_INSET,
+  REVEAL_OFFSET_PX,
 } from '../../lib/constants';
 
 /** Animate a [data-count] element from 0 up to its target when it reveals.
@@ -78,6 +79,12 @@ function setupReveal(): () => void {
     };
   }
 
+  // The observer measures the TRANSFORMED box, and a hidden element sits
+  // REVEAL_OFFSET_PX below where it will rest — so one resting just above the
+  // reveal line stayed below it and never revealed (the hero's last line stuck
+  // blank at 768×1024, 2026-12-22). Lower the root's bottom edge by that offset.
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  const bottomMargin = Math.round(REVEAL_OFFSET_PX - vh * REVEAL_BOTTOM_INSET);
   const observer = new IntersectionObserver(
     (entries, obs) => {
       entries.forEach((entry) => {
@@ -86,7 +93,7 @@ function setupReveal(): () => void {
         obs.unobserve(entry.target);
       });
     },
-    { threshold: REVEAL_THRESHOLD, rootMargin: REVEAL_ROOT_MARGIN }
+    { threshold: REVEAL_THRESHOLD, rootMargin: `0px 0px ${bottomMargin}px 0px` }
   );
 
   // Reveal anything ALREADY in the viewport right now, synchronously. On a
@@ -95,11 +102,11 @@ function setupReveal(): () => void {
   // in that mount/scroll race (observed: content stuck at opacity:0 until a
   // reload). A direct rect check guarantees on-screen content reveals; the
   // observer still handles everything that scrolls in later.
-  const vh = window.innerHeight || document.documentElement.clientHeight;
   const claimed: HTMLElement[] = [];
   targets.forEach((el) => {
     const r = el.getBoundingClientRect();
-    const visible = r.top < vh * 0.92 && r.bottom > 0; // matches the -8% rootMargin intent
+    // same line as the observer, for the resting (un-offset) position
+    const visible = r.top - REVEAL_OFFSET_PX < vh * (1 - REVEAL_BOTTOM_INSET) && r.bottom > 0;
     if (visible && r.height > 0) {
       reveal(el);
     } else {

@@ -7,10 +7,8 @@ import SkillsPage from 'features/skills/SkillsPage';
 import ProjectsPage from 'features/projects/ProjectsPage';
 import ContactPage from 'features/contact/ContactPage';
 
-// Lazy: CinematicIntro pulls in GSAP (~120KB) and only ever runs on the desktop
-// Home opener — keep it out of the initial/main bundle. Suspense fallback is
-// null (nothing shows until it loads; it renders null on mobile/reduced-motion
-// anyway). Loaded in its own chunk.
+// Lazy: CinematicIntro pulls in GSAP (~120KB) — keep it out of the main
+// bundle, in its own chunk. Never fetched on low-power devices (see below).
 const CinematicIntro = React.lazy(() => import('components/effects/CinematicIntro'));
 
 /*
@@ -61,7 +59,11 @@ export const pageRenderers: Record<RouteKey, (ctx: PageContext) => React.ReactNo
           the ~2MB GSAP chunk is never fetched for mobile/reduced-motion users
           (who would only see it render null). */}
       {wantsCinematic ? (
-        <React.Suspense fallback={null}>
+        // The fallback holds the cinematic's first screen while its chunk loads.
+        // With `null` the hero painted at the top, then got shoved a full screen
+        // down when the cinematic arrived — that one shift WAS the site's CLS
+        // (~0.8, Lighthouse 2026-12-22).
+        <React.Suspense fallback={<div className="cinematic-intro-placeholder" aria-hidden="true" />}>
           <CinematicIntro
             name={data.hero.name}
             role={data.hero.role}

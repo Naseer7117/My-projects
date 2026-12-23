@@ -197,10 +197,9 @@ export type HeroContent = {
    *  Recruiters need files they can open, forward and attach to an ATS record,
    *  so these are served as static files from /public/docs. */
   cvUrl?: string;
+  /** Name the CV saves under when downloaded (the URL itself stays stable). */
+  cvFileName?: string;
   coverLetterUrl?: string;
-  /** University placement/endorsement letter — the evidence behind the
-   *  "eligible to work 40 hrs/week" claim. */
-  placementLetterUrl?: string;
 };
 
 export type AboutContent = {
@@ -238,9 +237,15 @@ export type ContactContent = {
   services: Service[];
   /** Optional — omit to hide the testimonials block entirely. */
   testimonials?: Testimonial[];
-  /** Downloadable documents a recruiter can forward (CV, cover letter,
-   *  university placement letter). Optional — the block hides when empty. */
-  documents?: { label: string; href: string; note?: string }[];
+  /** Downloadable documents a recruiter can forward (CV, cover letter).
+   *  Optional — the block hides when empty. */
+  documents?: {
+    label: string;
+    href: string;
+    note?: string;
+    /** Download as this file name instead of opening in a new tab. */
+    download?: string;
+  }[];
   socials: SocialLink[];
   schedule: ScheduleItem[];
 };

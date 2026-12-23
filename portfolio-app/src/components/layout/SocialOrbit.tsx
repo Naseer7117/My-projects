@@ -96,7 +96,7 @@ const OrbitIcon: React.FC<{ item: OrbitItem; angle: number; ring: 1 | 2 }> = ({ 
     </span>
   ) : (
     // Social slot not yet linked (href === '#'): a labelled placeholder.
-    <span className={btnClass} aria-label={`${item.label} — add your link`} title={`${item.label} — add your link`} style={style}>
+    <span className={btnClass} role="img" aria-label={`${item.label} — add your link`} title={`${item.label} — add your link`} style={style}>
       {icon}
     </span>
   );

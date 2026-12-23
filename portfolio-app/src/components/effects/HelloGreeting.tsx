@@ -75,13 +75,16 @@ const CYCLE = WRITE_MS + HOLD_MS + FADE_MS;
 
 const HelloGreeting: React.FC = () => {
   const reduced = !cinematicMotionAllowed(); // touch honours reduce-motion; desktop always cycles
-  const [index, setIndex] = React.useState(0);
+  // A count of words shown, not the word index: its parity must flip on EVERY
+  // change, including the wrap from the last word back to the first.
+  const [tick, setTick] = React.useState(0);
+  const index = tick % GREETINGS.length;
 
   React.useEffect(() => {
     if (reduced) return;
     let alive = true;
     const id = window.setInterval(() => {
-      if (alive) setIndex((i) => (i + 1) % GREETINGS.length);
+      if (alive) setTick((t) => t + 1);
     }, CYCLE);
     return () => {
       alive = false;
@@ -94,8 +97,11 @@ const HelloGreeting: React.FC = () => {
   return (
     <span className="hello-greeting" aria-label={`${g.word} — hello in many languages`}>
       <svg
-        // remount per word so the draw animation restarts
-        key={reduced ? 'static' : index}
+        // The same <text> elements for every word; flipping data-cycle swaps to
+        // identical keyframe copies, which restarts the draw. (Remounting per
+        // word made each wider word a NEW Largest Contentful Paint — Lighthouse
+        // timed LCP to whichever word was drawing, ~12s on mobile.)
+        data-cycle={reduced ? 0 : tick % 2}
         className={`hello-greeting__svg${reduced ? ' is-static' : ''}`}
         viewBox="0 0 600 180"
         role="img"

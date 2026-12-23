@@ -133,6 +133,10 @@ const ConstellationGrid: React.FC<ConstellationGridProps> = ({ active = true }) 
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // reset+scale (was ctx.scale, which compounds on every resize)
+      // Label font: set here, once per resize (resizing resets context state).
+      // Assigning ctx.font forces a full style recalc whenever anything on the
+      // page is dirty — per frame it cost ~47ms a hit on a 4x-throttled phone.
+      ctx.font = '8px ui-monospace, SFMono-Regular, Consolas, monospace';
       initNodes();
     };
 
@@ -241,8 +245,7 @@ const ConstellationGrid: React.FC<ConstellationGridProps> = ({ active = true }) 
       }
       ctx.globalAlpha = 1; // restore before the node fills / rings (they bake alpha into rgba)
 
-      // Label font is a constant — set once per frame, not per near-node.
-      ctx.font = '8px ui-monospace, SFMono-Regular, Consolas, monospace';
+      // (Label font is set in handleResize — never per frame.)
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         const dx = mouse.x - n.x;

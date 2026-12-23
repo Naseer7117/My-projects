@@ -198,19 +198,19 @@ const HomePage: React.FC<HomePageProps> = ({ data, onNavigate }) => {
                 <button className="btn btn-primary btn-lg" type="button" onClick={() => onNavigate('projects')}>
                   View projects
                 </button>
-                {/* Recruiter documents. These are the files a recruiter actually
-                    needs to act: a CV to forward into an ATS, a cover letter, and
-                    the university letter that evidences the right-to-work claim.
-                    Each renders only when its URL is set in the content file. */}
+                {/* Recruiter documents: the resume to forward into an ATS, a cover
+                    letter, and the university letter confirming the placement
+                    dates. Each renders only when its URL is set in the content
+                    file. target=_blank is the fallback where `download` is ignored. */}
                 {data.cvUrl ? (
                   <a
-                    className="btn btn-outline-light btn-lg hero-cv-btn"
+                    className="btn btn-outline-light btn-lg hero-cv-btn icon-download"
                     href={data.cvUrl}
-                    download
+                    download={data.cvFileName ?? true}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Download CV
+                    Download resume
                   </a>
                 ) : null}
                 <button
@@ -227,8 +227,13 @@ const HomePage: React.FC<HomePageProps> = ({ data, onNavigate }) => {
               </div>
               {/* Secondary documents row — kept below the primary CTAs so it does
                   not compete with them, but still above the fold for recruiters. */}
-              {data.coverLetterUrl || data.placementLetterUrl ? (
+              {data.cvUrl || data.coverLetterUrl ? (
                 <div className="hero-docs-row">
+                  {data.cvUrl ? (
+                    <a className="hero-doc-link" href={data.cvUrl} target="_blank" rel="noopener noreferrer">
+                      View resume
+                    </a>
+                  ) : null}
                   {data.coverLetterUrl ? (
                     <a
                       className="hero-doc-link"
@@ -239,23 +244,15 @@ const HomePage: React.FC<HomePageProps> = ({ data, onNavigate }) => {
                       Cover letter
                     </a>
                   ) : null}
-                  {data.placementLetterUrl ? (
-                    <a
-                      className="hero-doc-link"
-                      href={data.placementLetterUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      University placement letter
-                    </a>
-                  ) : null}
                 </div>
               ) : null}
               {hasSocials ? (
                 <div
                   className={`hero-social-dropdown${showSocials ? ' show' : ''}`}
                   id="hero-social-dropdown"
-                  aria-hidden={!showSocials}
+                  // inert while collapsed: out of the Tab order AND the a11y tree
+                  // (aria-hidden alone left its links focusable while invisible).
+                  inert={!showSocials}
                 >
                   <span className="hero-social-label">Connect</span>
                   <div className="hero-social-links">

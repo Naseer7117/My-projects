@@ -263,9 +263,19 @@ const BlockWipeText: React.FC<BlockWipeTextProps> = ({
           const driftX = (18 + 40 * ((s * 0.53) % 1)) * sizeScale; // fly forward (right) + out
           const driftY = (((s % 2) === 0 ? -1 : 1)) * (14 + 30 * ((s * 0.29) % 1)) * sizeScale;
           const size = (6 + 8 * ((s * 0.61) % 1)) * sizeScale;
-          gsap.set(spark, { x: startX, y: startY, width: size, height: size, xPercent: -50, yPercent: -50, scale: 0, opacity: 0 });
-          tl.to(spark, { opacity: 1, scale: 1, duration: duration * 0.28, ease: 'power2.out' }, duration * p)
-            .to(spark, { x: startX + driftX, y: startY + driftY, opacity: 0, scale: 0.3, rotate: 90, duration: duration * 0.55, ease: 'power1.out' }, duration * p + duration * 0.12);
+          // PERF: size as a plain style write, and the start state inside a
+          // fromTo that renders only when its tween starts. An up-front
+          // gsap.set per particle made GSAP read computed style right after the
+          // previous particle's write — ~190 forced style/layout passes in one
+          // long task (~0.9s on a 4x-throttled phone). Looks identical: the
+          // particle is opacity:0 (CSS) until its tween begins.
+          spark.style.width = spark.style.height = `${size}px`;
+          tl.fromTo(
+            spark,
+            { x: startX, y: startY, xPercent: -50, yPercent: -50, scale: 0, opacity: 0 },
+            { opacity: 1, scale: 1, duration: duration * 0.28, ease: 'power2.out', immediateRender: false },
+            duration * p
+          ).to(spark, { x: startX + driftX, y: startY + driftY, opacity: 0, scale: 0.3, rotate: 90, duration: duration * 0.55, ease: 'power1.out' }, duration * p + duration * 0.12);
         }
 
         // (b) FAIRY DUST — a soft cloud shed SIDEWAYS (up & down) from the ribbon's
@@ -288,11 +298,16 @@ const BlockWipeText: React.FC<BlockWipeTextProps> = ({
           const driftY = (up ? -1 : 1) * (2 * CM + 3 * CM * ((s * 0.31) % 1));
           const driftX = (((s * 0.67) % 1) - 0.5) * 70 * sizeScale; // gentle lateral wander (wider spread)
           const size = (3 + 4 * ((s * 0.53) % 1)) * sizeScale;      // small dust motes
-          gsap.set(dust, { x: startX, y: startY, width: size, height: size, xPercent: -50, yPercent: -50, scale: 0, opacity: 0 });
+          dust.style.width = dust.style.height = `${size}px`; // (see the spark PERF note)
           // appear as the edge reaches it, then a LONG slow drift-out. Longer travel
           // wants a longer time so it still reads as slow: 3.2x the sweep.
           const born = duration * p;
-          tl.to(dust, { opacity: 0.85, scale: 1, duration: duration * 0.4, ease: 'sine.out' }, born)
+          tl.fromTo(
+            dust,
+            { x: startX, y: startY, xPercent: -50, yPercent: -50, scale: 0, opacity: 0 },
+            { opacity: 0.85, scale: 1, duration: duration * 0.4, ease: 'sine.out', immediateRender: false },
+            born
+          )
             .to(
               dust,
               { x: startX + driftX, y: startY + driftY, opacity: 0, scale: 0.4, rotate: (up ? -1 : 1) * 60, duration: duration * 3.2, ease: 'sine.out' },

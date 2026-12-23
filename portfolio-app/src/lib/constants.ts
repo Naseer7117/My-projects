@@ -10,7 +10,12 @@
 export const REVEAL_STAGGER_STEP_MS = 70; // delay added per sibling
 export const REVEAL_STAGGER_MAX_STEPS = 8; // cap so long lists don't lag
 export const REVEAL_THRESHOLD = 0.12; // % of element visible before revealing
-export const REVEAL_ROOT_MARGIN = '0px 0px -8% 0px';
+// Reveal line: 8% up from the viewport bottom, applied to where the element will
+// REST. Hidden elements wait REVEAL_OFFSET_PX lower (App.css `.is-ready
+// [data-reveal]` translateY(44px) — keep the two in step) and the observer sees
+// that shifted box, so useScrollReveal moves its bottom edge down by the offset.
+export const REVEAL_BOTTOM_INSET = 0.08;
+export const REVEAL_OFFSET_PX = 44;
 
 // --- Count-up --------------------------------------------------------------
 export const COUNT_DURATION_MS = 1600;

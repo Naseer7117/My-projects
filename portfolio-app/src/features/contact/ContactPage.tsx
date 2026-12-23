@@ -39,17 +39,18 @@ const ContactPage: React.FC<ContactPageProps> = ({ data, beatEnabled = true }) =
               </span>
               <h2 className="section-title mt-3">Let&rsquo;s build something together</h2>
               <p className="text-secondary">{data.availability}</p>
-              {/* Documents a recruiter can actually act on — CV to forward, cover
-                  letter, and the university letter evidencing the placement dates
-                  and full-time hours. Hidden entirely when none are configured. */}
+              {/* Documents a recruiter can actually act on — the resume (download
+                  or view), cover letter, and the university letter confirming the
+                  placement dates and hours. Hidden entirely when none are set. */}
               {data.documents && data.documents.length > 0 ? (
                 <div className="contact-docs mt-4">
                   <span className="text-uppercase text-muted small d-block mb-2">Documents</span>
                   {data.documents.map((doc) => (
                     <a
-                      className="contact-doc"
+                      className={`contact-doc${doc.download ? ' contact-doc--download' : ''}`}
                       href={doc.href}
-                      key={doc.href}
+                      key={doc.label}
+                      download={doc.download}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

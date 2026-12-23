@@ -109,8 +109,11 @@ the type doesn't know about and TypeScript warns you.
 
 ```
 portfolio-app/
+├── vercel.json               Response headers on Vercel: security headers on every
+│                             path, year-long cache for hashed /static/ files.
 ├── public/
-│   ├── index.html            The single HTML page.
+│   ├── index.html            The single HTML page (meta, Open Graph, canonical, JSON-LD).
+│   ├── robots.txt, sitemap.xml  Crawl rules + the one indexable URL (routes are #hashes).
 │   └── assets/mascot/         Maska Bhai's animation clips (transparent WebP).
 ├── src/
 │   ├── index.tsx             Renders <App> into the page.
@@ -142,11 +145,13 @@ portfolio-app/
 │   │                          companionZones, companionPerch, constants, env).
 │   └── images/               Portrait photos; images/projects/ = app icons,
 │                             app screenshots and project previews (WebP).
-├── scripts/                  Python clip-conversion + normalization tools,
-│                             Node CDP verification templates (scripts/verify/),
-│                             cross-browser.js (Chrome/Edge/Brave/Firefox/Safari
-│                             engines × phones/tablets/desktops smoke test),
-│                             and og-image.js (renders public/og-image.jpg).
+├── scripts/                  Python clip tools (convert, normalize_clips.py,
+│                             downscale_clips.py, slow_clips.py), og-image.js
+│                             (renders public/og-image.jpg), and scripts/verify/:
+│                             cross-browser.js (5 engines × phones/tablets/desktops
+│                             + a 320px→4K viewport sweep), qa.js (resume downloads,
+│                             nav, theme, keyboard), a11y.js (axe, every page ×
+│                             both themes), lighthouse.js, serve.js, CDP templates.
 ├── HANDOFF.md                Deep technical briefing for the next developer/agent.
 └── package.json
 ```
@@ -217,7 +222,8 @@ anything mascot-related. Quick pointers:
 - **Renderer + clips:** `src/components/effects/CompanionCharacter.tsx` and `AnimatedMascotPlayer.tsx`.
 - **Tunables:** `src/lib/constants.ts` (`COMPANION_*`).
 - **New clips** must go through `scripts/normalize_clips.py` (keeps him a
-  consistent size) — see HANDOFF §4.
+  consistent size), then `scripts/downscale_clips.py` (sizes them for display)
+  — see HANDOFF §4.
 
 He's disabled entirely under reduced-motion, and sits in a fixed corner on
 mobile instead of roaming.
@@ -231,13 +237,15 @@ mobile instead of roaming.
 | **Change any text** | Edit `src/content/portfolio.ts`. |
 | **Add a project card** | Add an object to `projects.featured` in the content file. Give it an `image` (src/alt/width/height) and it renders as a full-width spotlight card; give it `flows` (labelled rows of steps, drawn as chips joined by arrows) and it gets a half-width card; otherwise it sits in the 3-column grid. `tag` sets the badge text (default "Featured"); `codeNote` replaces "View code" when the repo is private. |
 | **Update the link-preview card** | The image LinkedIn / WhatsApp show when the site is shared is `public/og-image.jpg` (wired in `public/index.html`). Edit the text in `scripts/og-image.js`, start the isolated Chrome on port 9333, run `node scripts/og-image.js`. Keep the `ld+json` block in `index.html` in step with the content file. |
-| **Check every browser before going live** | `npm run build`, then `node scripts/verify/cross-browser.js build` (or pass the live URL). Runs Chrome, Edge, Brave, Firefox and WebKit (Safari engine) on desktops, iPhones, iPad and Android phones — scroll, every section/component, images, reveals, overflow, light theme, nav pages, console errors; prints PASS/FAIL per browser and saves screenshots to `scripts/out/cross-browser/`. Needs `playwright-core` + `npx playwright install firefox webkit` (set `PLAYWRIGHT_CORE` to its path); not a project dependency. Production deploys from `main` (Vercel). |
+| **Update the resume** | Replace `public/docs/Naseeruddin-Shaik-CV.pdf` with the new PDF, keeping that file name so links already shared keep working. Visitors download it as `Naseeruddin_Shaik_Resume.pdf` (`RESUME_FILE` in the content file); the navbar, hero and Contact page all point at `RESUME_URL`. If the CV's phone or email change, update `PHONE` / `EMAIL` in the content file (and the expectations at the top of `scripts/verify/qa.js`). |
+| **Check every browser before going live** | `npm run build`, then `node scripts/verify/cross-browser.js build` (or pass the live URL). Runs Chrome, Edge, Brave, Firefox and WebKit (Safari engine) on desktops, iPhones, iPad and Android phones, plus a 19-size viewport sweep (320px → 4K / ultrawide, portrait + landscape; filter `"^vp-"`) — scroll, every section/component, images, reveals, overflow, overlapping or clipped elements, stretched images, light theme, nav pages, console errors; prints PASS/FAIL per config and saves screenshots to `scripts/out/cross-browser/`. Then `node scripts/verify/qa.js build` (resume downloads, nav, theme, skip link, mobile menu) and `node scripts/verify/a11y.js build` (axe, 0 violations expected). Needs `playwright-core` + `npx playwright install firefox webkit` (set `PLAYWRIGHT_CORE`); `a11y.js` also needs `AXE_CORE` (path to an `axe.min.js`). None are project dependencies. Production deploys from `main` (Vercel). |
+| **Measure Lighthouse** | `node scripts/verify/lighthouse.js build 3` with `LIGHTHOUSE_CLI` pointing at a Lighthouse install's `cli/index.js`. Serves the build like the live host (compressed) and prints the MEDIAN of 3 runs for mobile and desktop — single runs swing by 10+ points. Run it on an idle machine. |
 | **Add / update a Google Play app** | Edit `projects.apps` (icon, screenshot, store URL, release line, features, "how it's built"). Images go in `src/images/projects/` as WebP; keep the `release` line in step with each store update. |
 | **Add a timeline job** | Add an object to `about.timeline`. |
 | **Change the colours** | Edit the CSS variables at the top of `src/app/App.css` (`--accent`, `--bg`, …). |
 | **Add a page** | Add a renderer in `src/app/routes.tsx`, a `navItems` entry, and extend the `RouteKey` type. |
 | **Change mascot behaviour** | Read `HANDOFF.md` first, then tune `src/lib/constants.ts` (`COMPANION_*`). |
-| **Add a mascot animation** | Convert/normalize the clip (`scripts/normalize_clips.py`), drop it in `public/assets/mascot/`, add its `POSES` line — see HANDOFF §4. |
+| **Add a mascot animation** | Convert/normalize the clip (`scripts/normalize_clips.py`), drop it in `public/assets/mascot/`, run `scripts/downscale_clips.py` (shrinks any 260×360 clip to 195×270, keeping its timing), add its `POSES` line — see HANDOFF §4. |
 
 ---
 
@@ -248,9 +256,20 @@ mobile instead of roaming.
 - **Touch devices:** the custom cursor, particle field, and mascot roaming are
   skipped/simplified on phones and tablets.
 - **Resilience:** an `ErrorBoundary` keeps one broken page from blanking the site.
+- **Keyboard & screen readers:** a "Skip to content" button is the first Tab
+  stop; every page has one `<h1>` and its own tab title; text colours meet WCAG
+  AA contrast (4.5:1) in both themes; touch targets are at least 24px. The axe
+  audit (`scripts/verify/a11y.js`) finds 0 violations on every page, desktop and
+  mobile, dark and light.
 - **Performance:** effects pause when the tab is hidden; the mascot's animation
   clips preload in tiers (essentials first, the rest at browser idle, skipped
-  under Save-Data).
+  under Save-Data) and are sized for their display (5 MB for all 18). Nothing
+  shifts while the page loads (CLS ≈ 0): the cinematic's space is reserved before
+  its code arrives, and the load-time scan overlay moves with transforms only.
+  Lighthouse (median of 3, Dec 2026): desktop 92 performance / 100 accessibility
+  / 100 best practices / 100 SEO; mobile 54 / 100 / 100 / 100 (before: 57 and 30,
+  accessibility 92) — the mobile score is held back by the heavy animated intro
+  (see HANDOFF §7 for the measured causes).
 
 ---
 
@@ -271,7 +290,31 @@ check for anything user-facing (see HANDOFF's verification playbook).
 
 ## 12. Deployment
 
-`netlify.toml` at the monorepo root builds/publishes **only** this
-`portfolio-app` folder (`npm run build` → `build/`). Routing is hash-based, so no
-SPA redirect rules are needed. Pushing to the repo triggers the deploy — so a
-push is a live deploy.
+The live site, https://naseeruddin-shaik.vercel.app, is on **Vercel**, which
+builds **Production from the `main` branch** (`npm run build` → `build/`); a push
+to `master` only gets a Preview deployment. Routing is hash-based, so no SPA
+redirect rules are needed. Pushing to `main` is a live deploy. (`netlify.toml` at
+the monorepo root is left over from an earlier setup and does not serve the site.)
+
+- **CI.** `.github/workflows/portfolio-ci.yml` (repo root) runs the release gates
+  (`npm ci`, `tsc`, ESLint, tests, `npm run build` with `CI=true`, so warnings fail)
+  on every push or pull request that touches `portfolio-app/`. A red run means
+  don't merge to `main`.
+- **Headers.** `vercel.json` adds `X-Content-Type-Options`, `Referrer-Policy`,
+  `X-Frame-Options: DENY` and a `Permissions-Policy`, and gives `/static/*` (hashed
+  file names) a one-year immutable cache. Vercel already forces HTTPS and sends
+  HSTS. Check after a deploy:
+  `curl -sI https://naseeruddin-shaik.vercel.app/ | grep -iE "x-frame|referrer|nosniff|permissions"`.
+- **Rollback.** Vercel dashboard → the project → *Deployments* → the last good
+  Production deployment → **⋯ → Instant Rollback** (takes seconds, no rebuild). Then
+  fix forward on `master`, or `git revert <bad commit>` and push to `main`, so the
+  next deploy doesn't bring the problem back.
+- **After every deploy:** the site and the CV link return 200
+  (`curl -s -o /dev/null -w "%{http_code}" <url>`). Paste the home URL into
+  LinkedIn's Post Inspector (linkedin.com/post-inspector) to refresh the share
+  preview: the first LinkedIn fetch sometimes fails and needs a retry.
+- **Not set up (needs an account, your choice):** error reporting (e.g. Sentry's
+  free tier, or Vercel Observability) and an uptime monitor (e.g. UptimeRobot,
+  5-minute checks of the home URL and the CV PDF). The site has no backend, so a
+  failed deploy or a bad build is the main risk, and the CI run plus Instant
+  Rollback cover that.

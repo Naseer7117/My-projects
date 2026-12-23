@@ -46,7 +46,7 @@
   /* Text */
   --text: #eaf0fb;
   --text-dim: #aab6cc;
-  --text-faint: #6b7690;
+  --text-faint: #7a85a0; /* ≥4.5:1 (WCAG AA) on every dark surface — was #6b7690 (4.0–4.4) */
 
   /* Accents */
   --accent: #8b7bff;
@@ -103,8 +103,9 @@
   --text-dim: #4a5372;
   --text-faint: #8b93ad;
 
-  /* Accents — deeper so they read on a light ground */
-  --accent: #6d5cff;
+  /* Accents — deeper so they read on a light ground (accent text must hit
+     4.5:1 on the light surfaces — #6d5cff only reached 4.0) */
+  --accent: #5b49ea;
   --accent-2: #0891b2;
   --accent-3: #db2777;
   --accent-soft: rgba(109, 92, 255, 0.14);
@@ -159,9 +160,10 @@
   background: rgba(255, 255, 255, 0.72);
 }
 
-/* mono/eyebrow labels (--text-faint) can go too pale on light — nudge darker. */
+/* mono/eyebrow labels (--text-faint) can go too pale on light — nudge darker
+   (#5f6884 = ≥4.5:1 on the light surfaces; #6b7490 missed at 4.1). */
 :root[data-theme='light'] {
-  --text-faint: #6b7490;
+  --text-faint: #5f6884;
 }
 
 * {
@@ -531,7 +533,9 @@ a:focus {
    .page-scan is a fixed overlay mounted on home/contact while the intro plays.
    Its veil renders everything beneath it duotone + scan-lined via
    backdrop-filter; the veil's top edge follows --sweep (0..100, driven by
-   PageScan.tsx), so as the beam travels down, content above it shows normal. */
+   PageScan.tsx), so as the beam travels down, content above it shows normal.
+   Both MOVE with `translate`, never `top`: animating `top` was a layout shift
+   on every frame (~0.35 CLS desktop, ~0.6 mobile) plus a layout per frame. */
 
 .page-scan {
   position: fixed;
@@ -546,7 +550,9 @@ a:focus {
   left: 0;
   right: 0;
   bottom: -1px;
-  top: calc(var(--sweep) * 1%);
+  top: 0;
+  /* `translate` composes with the veil-glitch `transform` animation below. */
+  translate: 0 calc(var(--sweep) * 1%);
   overflow: hidden; /* keep the glitch bands inside the un-scanned region */
   /* blur(6px) makes the un-scanned content illegible — the beam "decodes" it */
   backdrop-filter: blur(6px) grayscale(1) brightness(0.78) contrast(1.35) saturate(0.5);
@@ -595,6 +601,7 @@ a:focus {
 .page-scan__veil::after {
   content: '';
   position: absolute;
+  top: 0;
   left: 0;
   right: 0;
   opacity: 0;
@@ -615,25 +622,28 @@ a:focus {
   animation: glitch-band-b 1.3s steps(1) infinite;
 }
 
+/* The bands' vertical positions ride in `transform` (vh ≈ % of the full-height veil):
+   keyframing `top` made every jump a layout shift. steps(1) holds each value
+   until the next keyframe, so each stop carries its band's current Y. */
 @keyframes glitch-band-a {
-  0% { top: 14%; opacity: 0; transform: translateX(0); }
-  6% { opacity: 0.9; transform: translateX(-7px); }
+  0% { opacity: 0; transform: translate(0, 14vh); }
+  6% { opacity: 0.9; transform: translate(-7px, 14vh); }
   13% { opacity: 0; }
-  44% { top: 62%; opacity: 0.85; transform: translateX(6px); }
+  44% { opacity: 0.85; transform: translate(6px, 62vh); }
   52% { opacity: 0; }
-  81% { top: 37%; opacity: 0.75; transform: translateX(-5px); }
+  81% { opacity: 0.75; transform: translate(-5px, 37vh); }
   88% { opacity: 0; }
-  100% { opacity: 0; }
+  100% { opacity: 0; transform: translate(-5px, 37vh); }
 }
 @keyframes glitch-band-b {
-  0% { top: 72%; opacity: 0; transform: translateX(0); }
-  9% { opacity: 0.9; transform: translateX(8px); }
+  0% { opacity: 0; transform: translate(0, 72vh); }
+  9% { opacity: 0.9; transform: translate(8px, 72vh); }
   15% { opacity: 0; }
-  38% { top: 24%; opacity: 0.8; transform: translateX(-8px); }
+  38% { opacity: 0.8; transform: translate(-8px, 24vh); }
   45% { opacity: 0; }
-  69% { top: 51%; opacity: 0.85; transform: translateX(5px); }
+  69% { opacity: 0.85; transform: translate(5px, 51vh); }
   76% { opacity: 0; }
-  100% { opacity: 0; }
+  100% { opacity: 0; transform: translate(5px, 51vh); }
 }
 
 /* Fallback when backdrop-filter is unsupported: a heavier plain tint that
@@ -644,15 +654,23 @@ a:focus {
   }
 }
 
+/* A full-height transparent rail translated by --sweep% of its own height (=
+   the viewport), with the 3px glowing line drawn at its top edge. */
 .page-scan__beam {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--sweep) * 1% - 2px);
+  top: -2px;
+  height: 100%;
+  translate: 0 calc(var(--sweep) * 1%);
+  opacity: min(1, calc((100 - var(--sweep)) / 4));
+}
+.page-scan__beam::before {
+  content: '';
+  display: block;
   height: 3px;
   background: #7ff0fb;
   box-shadow: 0 0 18px rgba(34, 211, 238, 0.9), 0 0 46px rgba(34, 211, 238, 0.5);
-  opacity: min(1, calc((100 - var(--sweep)) / 4));
 }
 
 /* Quick variant of the intro (repeat loads): boot text appears faster. */
@@ -758,6 +776,24 @@ a:focus {
   flex-direction: column;
 }
 
+/* "Skip to content" — hidden until focused (Bootstrap .visually-hidden-focusable),
+   then pinned top-left above everything, including the intro curtain. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200001;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--bg-elev);
+  color: var(--text);
+  font-weight: 600;
+}
+.page-shell:focus {
+  outline: none; /* focus target of the skip link, not a control */
+}
+
 .page-shell {
   flex: 1;
   padding-bottom: 5rem;
@@ -799,6 +835,7 @@ a:focus {
 
 .is-ready [data-reveal] {
   opacity: 0;
+  /* 44px = REVEAL_OFFSET_PX in lib/constants.ts (the reveal observer offsets by it) */
   transform: translateY(44px) scale(0.98);
   filter: blur(9px);
   transition:
@@ -1315,6 +1352,50 @@ h1, h2, h3, h4, h5, h6 {
   z-index: 1; /* keep the text above the particles + glow */
 }
 
+/* Resume — the one nav item that is an action, not a page: it keeps an accent
+   ring so it reads as the call to action on every page. */
+.main-navbar__links .nav-link--resume {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+/* Tablet portrait (768–899px): the full row only just fits, and the labelled
+   pill pushed the name onto two lines — show the download icon alone there
+   (its accessible name stays "Download resume (PDF)"). */
+@media (min-width: 768px) and (max-width: 899.98px) {
+  .main-navbar .main-navbar__links {
+    gap: 0.6rem; /* beats the later min-width:768px clamp() gap */
+  }
+  .nav-link--resume .nav-link__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .nav-link--resume.icon-download::before {
+    margin-right: 0;
+  }
+}
+
+/* Download glyph for any link that opts in (the resume buttons). A CSS mask, so
+   it takes the text colour in both themes with no icon component. */
+.icon-download::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.45em;
+  vertical-align: -0.14em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
 .navbar-toggler {
   border-color: var(--border-strong);
   padding: 0.35rem 0.55rem;
@@ -1324,6 +1405,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 .navbar-toggler-icon {
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(234,240,251,0.85)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+/* Light theme: the near-white bars above vanished on the pale navbar (~1.1:1) —
+   phones on light theme could barely find the menu. Navy = the light --text. */
+:root[data-theme='light'] .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(23,26,46,0.85)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
 }
 
 @media (min-width: 768px) {
@@ -1922,7 +2008,7 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--accent-3);
 }
 .hero-intro-toggle__label {
-  font-size: 0.6rem;
+  font-size: 0.7rem; /* readable floor (was 0.6rem = 9.6px) */
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2461,7 +2547,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   padding: 0.4rem 0.7rem;
   color: var(--accent) !important;
   background: var(--accent-soft) !important;
@@ -2477,7 +2563,7 @@ h1, h2, h3, h4, h5, h6 {
 .project-card--featured h4 {
   font-family: var(--mono);
   letter-spacing: 0.1em;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   color: var(--text-faint) !important;
   margin-bottom: 0.5rem;
 }
@@ -2579,6 +2665,7 @@ h1, h2, h3, h4, h5, h6 {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+  min-height: 24px; /* WCAG 2.2 target size — the bare text line was 20px tall */
 }
 .project-link span {
   transition: transform 0.18s ease;
@@ -2641,7 +2728,7 @@ h1, h2, h3, h4, h5, h6 {
   padding: 0.3rem 0.75rem;
   border-radius: 999px;
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #34d399;
@@ -2915,13 +3002,19 @@ h1, h2, h3, h4, h5, h6 {
   justify-content: center;
   perspective: 1600px;
 }
+/* Stands in for .cinematic-intro while its lazy chunk loads — same height and
+   stage colour, so the hero below never jumps (see routes.tsx). */
+.cinematic-intro-placeholder {
+  height: 100vh;
+  background: #05060d;
+}
 /* The cinematic stage is always dark, so on LIGHT theme its text tokens must
    stay light (otherwise --text-dim etc. resolve to navy = invisible on dark).
    Re-pin the dark palette locally inside the stage. */
 :root[data-theme='light'] .cinematic-intro {
   --text: #eaf0fb;
   --text-dim: #aab6cc;
-  --text-faint: #6b7690;
+  --text-faint: #7a85a0;
   --accent: #8b7bff;
   --accent-2: #22d3ee;
   --accent-3: #f472b6;
@@ -3128,6 +3221,13 @@ h1, h2, h3, h4, h5, h6 {
 @keyframes hello-draw { to { stroke-dashoffset: 0; } }
 @keyframes hello-fill { to { opacity: 0.92; } }
 @keyframes hello-fade { from { opacity: inherit; } to { opacity: 0; } }
+/* Every other word runs these identical copies: changing animation-name restarts
+   the draw without remounting the <text> (see HelloGreeting.tsx data-cycle). */
+.hello-greeting__svg[data-cycle='1'] .hello-greeting__stroke { animation-name: hello-draw-b, hello-fade-b; }
+.hello-greeting__svg[data-cycle='1'] .hello-greeting__fill { animation-name: hello-fill-b, hello-fade-b; }
+@keyframes hello-draw-b { to { stroke-dashoffset: 0; } }
+@keyframes hello-fill-b { to { opacity: 0.92; } }
+@keyframes hello-fade-b { from { opacity: inherit; } to { opacity: 0; } }
 
 /* reduced motion / static: fully written + filled, no drawing. */
 .hello-greeting__svg.is-static .hello-greeting__stroke { stroke-dashoffset: 0; animation: none; }
@@ -4041,7 +4141,7 @@ a.social-orbit__btn:focus-visible {
 .cert-kind {
   display: inline-block;
   font-family: var(--mono);
-  font-size: 0.64rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent-2);
@@ -4257,10 +4357,10 @@ hr {
 }
 
 /* ---------- Recruiter document links (hero) ----------
-   A quiet secondary row under the main CTAs: cover letter + the university
-   placement letter that evidences the right-to-work claim. Deliberately
-   understated so they don't compete with "View projects" / "Download CV",
-   but still above the fold where a recruiter will see them. */
+   A quiet secondary row under the main CTAs: view the resume in the browser,
+   the cover letter, and the university letter confirming the placement dates.
+   Deliberately understated so they don't compete with "View projects" /
+   "Download resume", but still above the fold where a recruiter will see them. */
 .hero-docs-row {
   display: flex;
   flex-wrap: wrap;
@@ -4272,10 +4372,10 @@ hr {
   font-family: var(--mono);
   font-size: 0.78rem;
   letter-spacing: 0.04em;
-  color: var(--text-secondary, #aab6cc);
+  color: var(--text-dim);
   text-decoration: none;
   border-bottom: 1px solid rgba(139, 123, 255, 0.35);
-  padding-bottom: 2px;
+  padding: 4px 0 2px; /* ≥24px tall: WCAG 2.2 target size on touch (was 21px) */
   transition: color 0.25s ease, border-color 0.25s ease;
 }
 .hero-doc-link::before {
@@ -4284,7 +4384,7 @@ hr {
 }
 .hero-doc-link:hover,
 .hero-doc-link:focus-visible {
-  color: #fff;
+  color: var(--text);
   border-color: var(--accent);
 }
 
@@ -4308,5 +4408,6 @@ hr {
   transform: translateY(-1px);
 }
 .contact-doc__label { font-weight: 600; color: var(--text); font-size: 0.92rem; }
-.contact-doc__label::before { content: '↓ '; color: var(--accent); }
-.contact-doc__note { font-size: 0.76rem; color: var(--text-secondary, #8d9ab2); }
+.contact-doc__label::before { content: '↗ '; color: var(--accent); }
+.contact-doc--download .contact-doc__label::before { content: '↓ '; }
+.contact-doc__note { font-size: 0.76rem; color: var(--text-dim); }

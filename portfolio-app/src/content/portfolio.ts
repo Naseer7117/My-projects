@@ -47,6 +47,12 @@ import kukuSite from '../images/projects/kuku-kebabs-site.webp';
 const GITHUB_URL = 'https://github.com/Naseer7117';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/naseeruddin-shaik-7a3104249/';
 const EMAIL = 'naseer3504581@gmail.com';
+// The phone number printed on the resume PDF (keep the two in step).
+const PHONE = '+447343032449';
+// The resume PDF (public/docs/). The URL stays put so links already shared keep
+// working; downloads save under RESUME_FILE.
+const RESUME_URL = '/docs/Naseeruddin-Shaik-CV.pdf';
+const RESUME_FILE = 'Naseeruddin_Shaik_Resume.pdf';
 // Google Play developer page (both published apps live under this name).
 const PLAY_DEVELOPER_URL = 'https://play.google.com/store/apps/developer?id=S_K+Labs+Tech';
 
@@ -64,7 +70,7 @@ export const portfolioData: PortfolioData = {
   hero: {
     name: 'Naseeruddin Shaik',
     role: 'Software Engineer',
-    tagline: 'Java & Spring Boot backend engineer who ships full-stack, Android and AI projects — now adding data science in the UK.',
+    tagline: 'Java & Spring Boot backend engineer with a test-automation background — shipping full-stack, Android and AI projects, and now adding data science in the UK.',
     summary:
       'London-based software engineer. I shipped 24+ production REST APIs in Java 17 / Spring Boot for an education platform serving 500,000+ users, and automated the tests that saved my team 11+ hours a week. Since then I have published two Android apps on Google Play, built a Spring Boot + React ordering system for a local restaurant, and built two Python AI projects — a trading-research platform that runs 24/7 in the cloud and a voice assistant on local LLMs — alongside an MSc in Data Science & Analytics.',
     introduction:
@@ -124,19 +130,19 @@ export const portfolioData: PortfolioData = {
       { value: 2, label: 'Apps live on Google Play' },
     ],
     availabilityNote:
-      'London-based · Seeking a full-time placement year starting 25 Jan – 26 Feb 2027 (University of Hertfordshire sandwich MSc), eligible to work 40 hrs/week during the placement. Also open to internships and entry-level software roles.',
+      'London-based, open to relocate · Seeking a full-time placement (30+ weeks) starting 25 Jan – 26 Feb 2027 as an assessed part of my University of Hertfordshire sandwich MSc, subject to university approval — in software development, QA / testing, IT support or data. Also open to internships and entry-level roles.',
     // Recruiter documents, served from public/docs/.
-    cvUrl: '/docs/Naseeruddin-Shaik-CV.pdf',
+    cvUrl: RESUME_URL,
+    cvFileName: RESUME_FILE,
     coverLetterUrl: '/docs/Naseeruddin-Shaik-Cover-Letter.pdf',
-    placementLetterUrl: '/docs/UH-Placement-Letter.jpg',
   },
   about: {
     headline: 'Backend engineer with production Java experience, now specialising in data science',
     biography: [
-      'I am a software engineer based in London, currently reading an MSc in Data Science & Analytics at the University of Hertfordshire (a sandwich degree, graduating 2028). I am on a Student visa and hold a university placement-year letter, which means I can work 40 hours a week in an IT or data science role during my placement year — starting between late January and late February 2027.',
+      'I am a software engineer based in London, currently reading an MSc in Data Science & Analytics at the University of Hertfordshire (a sandwich degree, graduating 2028). I am on a Student visa, and my course includes a full-time placement of at least 30 weeks, starting between late January and late February 2027 and subject to university approval, which I am looking to do in a software, IT or data role.',
       'Before moving to the UK I spent a year as an Application Developer at SIA Publishers and Distributors in Hyderabad, writing production Java 17 and Spring Boot. That meant designing REST APIs, modelling data in PostgreSQL and SQL Server, automating the test suite with Selenium, shipping through CI/CD, and being on the hook when something broke in production. Before that I worked as a freelance application tester, which is where the test-first habit came from.',
       'Since then I have kept shipping my own products. Under my Google Play developer name, S_K Labs Tech, I have published two Android apps — Torche, a flashlight and light-tools studio with in-app subscriptions, and DriveCam, a camera recorder that backs footage up to Google Drive — and I own everything from the native modules to signed releases, store listings and Play policy updates. I am also building a full-stack ordering and kitchen system in Spring Boot and React for a local restaurant in Thornton Heath. In Python, I built the Trade Desk — a platform that backtests trading rules on unseen data and runs 24/7 on an Oracle Cloud server against an exchange demo account — and MASKA, a voice-and-screen assistant on local LLMs, with notebooks that run larger open-weight models on Kaggle and Colab GPUs.',
-      'On the MSc I work in Python, Jupyter, R and R Studio across statistics and machine-learning fundamentals. I also hold certifications in Cyber Security, Microsoft Azure, AWS, JavaScript, Salesforce and Data Visualization, and speak English (C1/C2), Urdu, Telugu and Hindi. What I am looking for is a team where I can keep writing backend code while growing into data — and I am happy to start on either side.',
+      'On the MSc I work in Python, Jupyter, R and R Studio across statistics and machine-learning fundamentals. Alongside it I have completed Cisco courses in cybersecurity, networking and JavaScript, Microsoft Azure Administrator training, AWS Cloud Foundations labs, Salesforce Trailhead and a TCS iON data-visualisation virtual internship, and I speak English (C1/C2), Urdu, Telugu and Hindi. I am looking for a developer, backend, front-end or QA / test-automation role in a team where I can keep shipping production code while growing into data.',
     ],
     timeline: [
       {
@@ -146,7 +152,7 @@ export const portfolioData: PortfolioData = {
         details: [
           'Postgraduate study in data science: statistics, machine-learning fundamentals, and analytics.',
           'Hands-on with Python and Jupyter Notebook, plus statistical modelling in R and R Studio.',
-          'Holding a university placement-year letter — eligible for 40 hrs/week in an IT or data role during the 2027 placement.',
+          'Includes a full-time placement (30+ weeks, February – September 2027), subject to university approval.',
         ],
       },
       {
@@ -165,10 +171,10 @@ export const portfolioData: PortfolioData = {
         title: 'Application Developer',
         organization: 'SIA Publishers and Distributors · Hyderabad',
         details: [
-          'Built REST APIs and Java 17 / Spring Boot backend services for enterprise applications.',
-          'Managed SQL Server and PostgreSQL databases and wrote queries for reporting and data visualization.',
-          'Automated unit, integration, and end-to-end tests with Selenium and shipped through CI/CD pipelines.',
-          'Investigated and resolved backend system issues and production incidents.',
+          'Designed and built 24+ production RESTful APIs in Java 17 / Spring Boot (Hibernate, JPA, Swagger / OpenAPI) for an education platform serving 500,000+ users.',
+          'Managed live PostgreSQL and SQL Server databases — optimising queries, validating data integrity, resolving production data issues — and wrote the SQL reports behind real-time sales figures.',
+          'Automated 12+ business-logic tests with Selenium WebDriver in GitLab CI/CD, saving an estimated 11+ hours of manual testing a week; unit, integration and regression testing, with APIs verified in Postman.',
+          'Debugged production incidents through log analysis and root-cause investigation in a six-person Agile / Scrum team.',
         ],
       },
       {
@@ -176,9 +182,9 @@ export const portfolioData: PortfolioData = {
         title: 'Freelance Application Tester',
         organization: 'Self-employed · Hyderabad',
         details: [
-          'Ran functional and integration testing across web and mobile applications.',
-          'Tested APIs and validated backend data flows against the database.',
-          'Checked application performance and UI alignment across releases.',
+          'Manual and automated functional, integration and regression testing across web and mobile applications.',
+          'Validated REST APIs with Postman and verified backend data in SQL.',
+          'Wrote test cases for performance, cross-browser behaviour and UI alignment; documented defects with reproduction steps and retested fixes to closure.',
         ],
       },
       {
@@ -217,7 +223,7 @@ export const portfolioData: PortfolioData = {
         degree: 'B.Tech, Computer Science Engineering',
         institution: 'Kallam Haranadhareddy Institute of Technology',
         period: '2020 — 2024',
-        detail: 'Guntur, India · Grade 7.8 · Java, Python, C/C++, SQL, data structures & networking.',
+        detail: 'Guntur, India · Grade 7.8 / 10 · Java, Python, C/C++, SQL, data structures & networking.',
       },
       {
         degree: 'Intermediate (Class XII), MPC',
@@ -266,17 +272,17 @@ export const portfolioData: PortfolioData = {
         title: 'Testing & Delivery',
         summary: 'Automated testing and CI/CD to ship changes with confidence.',
         focus: [
-          'Selenium automation (Java & Python)',
+          'Selenium WebDriver automation (Java & Python)',
           'Playwright end-to-end & axe accessibility tests',
-          'Unit & integration tests: JUnit, Jest, Vitest',
-          'CI/CD pipelines & API testing (Postman, Swagger)',
+          'Unit, integration & regression tests: JUnit, Jest, Vitest',
+          'GitLab CI/CD pipelines & API testing (Postman, Swagger)',
         ],
       },
       {
         title: 'Data, AI & Cloud',
         summary: 'Python and SQL for data, local and cloud-GPU LLMs, and the servers to run them.',
         focus: [
-          'Python, Jupyter, R & SQL analytics',
+          'Python (pandas, NumPy), R & SQL analytics',
           'Backtesting on unseen data, with real costs',
           'Local LLMs (Ollama) & Kaggle / Colab GPUs',
           'AWS, Azure & Oracle Cloud Linux servers',
@@ -286,11 +292,11 @@ export const portfolioData: PortfolioData = {
     toolchain: [
       {
         label: 'Languages',
-        items: ['Java 17', 'Kotlin', 'TypeScript / JavaScript', 'Python', 'SQL', 'C / C++'],
+        items: ['Java 17', 'Python', 'TypeScript / JavaScript', 'SQL', 'Kotlin', 'C / C++', 'R', 'HTML / CSS'],
       },
       {
         label: 'Backend & APIs',
-        items: ['Spring Boot', 'Spring Security', 'Hibernate / JPA', 'Flyway', 'REST & JAX-RS', 'Maven / Gradle'],
+        items: ['Spring Boot · Spring MVC', 'Spring Security', 'Hibernate / JPA · JDBC', 'REST · JAX-RS · microservices', 'Flyway', 'Maven / Gradle'],
       },
       {
         label: 'Mobile & Front-end',
@@ -306,7 +312,7 @@ export const portfolioData: PortfolioData = {
       },
       {
         label: 'AI & Data',
-        items: ['Python · Jupyter · R', 'Ollama · OpenAI API', 'faster-whisper · Kokoro', 'Kaggle · Colab GPUs', 'Backtesting · WebSockets'],
+        items: ['Python · Jupyter · R', 'pandas · NumPy · statistics', 'Ollama · OpenAI API', 'faster-whisper · Kokoro', 'Kaggle · Colab GPUs', 'Backtesting · WebSockets'],
       },
     ],
     workflows: [
@@ -329,18 +335,18 @@ export const portfolioData: PortfolioData = {
       { title: 'Networking & Packet Tracer', issuer: 'Cisco', kind: 'Certification' },
       { title: 'Azure Administrator', issuer: 'Microsoft', kind: 'Training' },
       { title: 'Cloud Foundations', issuer: 'AWS', kind: 'Labs' },
-      { title: 'Trailhead — Admin & Developer', issuer: 'Salesforce', kind: 'Certification' },
+      { title: 'Administrator & Developer', issuer: 'Salesforce', kind: 'Trailhead' },
       { title: 'Data Visualization', issuer: 'TCS iON', kind: 'Virtual Internship' },
     ],
     strengths: [
+      'Agile / Scrum',
+      'Sprint planning',
+      'Code reviews',
+      'Technical documentation',
+      'Stakeholder communication',
       'Problem solving',
-      'Analytical thinking',
-      'Communication',
-      'Stakeholder management',
-      'Time management',
-      'Adaptability',
-      'Teamwork',
-      'Critical thinking',
+      'Troubleshooting',
+      'Root-cause analysis',
     ],
   },
   projects: {
@@ -477,7 +483,7 @@ export const portfolioData: PortfolioData = {
         description:
           'A year on the server side of an educational platform serving 500,000+ users, in a six-person Agile team. I owned REST endpoints end to end — from the API contract, through the Spring service layer, down to the schema — and stayed on them once they were live.',
         contributions: [
-          'Built 24+ production REST APIs (GET, POST, PUT, DELETE) in Java 17 / Spring Boot with Hibernate and JPA persistence.',
+          'Built 24+ production REST APIs (GET, POST, PUT, DELETE) in Java 17 / Spring Boot with Hibernate and JPA persistence, documented with Swagger / OpenAPI.',
           'Managed live PostgreSQL and SQL Server databases — validating data flow and integrity, and resolving real user data issues in production (misplaced books, incorrect orders).',
           'Wrote the SQL reporting queries that gave the operations team accurate, real-time sales and production figures.',
           'Took production incidents: reproduced the fault, traced it through service and database layers, and shipped the fix.',
@@ -487,17 +493,17 @@ export const portfolioData: PortfolioData = {
           'Operations got real-time business figures instead of waiting on manual reporting.',
           'Practical command of the whole request → service → database path, including when it breaks in production.',
         ],
-        tech: ['Java 17', 'Spring Boot', 'Hibernate / JPA', 'PostgreSQL', 'SQL Server', 'CI/CD'],
+        tech: ['Java 17', 'Spring Boot', 'Hibernate / JPA', 'Swagger / OpenAPI', 'PostgreSQL', 'SQL Server', 'GitLab CI'],
         codeNote: 'Employer code (proprietary) — happy to walk through the design',
       },
       {
-        title: 'Automated Test Suite',
-        subtitle: 'Selenium · Java & Python — saved the team 11+ hours a week',
+        title: 'Test Automation Suite',
+        subtitle: 'Selenium WebDriver · Java & Python · JUnit — saved the team 11+ hours a week',
         tag: 'Test automation',
         description:
           'Test automation across web and mobile applications, begun in freelance QA work and carried into my role at SIA. The goal was simple: stop shipping regressions that a machine could have caught — and stop burning the team’s week on manual passes.',
         contributions: [
-          'Automated 12+ business-logic tests with Selenium (Java and Python) and wired them into the CI/CD release path.',
+          'Automated 12+ business-logic tests with Selenium WebDriver (Java and Python) and wired them into the GitLab CI/CD pipelines.',
           'Tested REST APIs directly and validated that what the API returned matched what landed in the database.',
           'Documented defects with clear reproduction steps and retested fixes to confirm resolution.',
         ],
@@ -506,7 +512,7 @@ export const portfolioData: PortfolioData = {
           'Regressions caught in the pipeline rather than by users after release.',
           'A repeatable suite the team ran on every change instead of ad-hoc manual passes.',
         ],
-        tech: ['Selenium', 'Java', 'Python', 'REST', 'Integration testing'],
+        tech: ['Selenium WebDriver', 'Java', 'Python', 'JUnit', 'Postman', 'GitLab CI'],
         codeNote: 'Employer code (proprietary) — happy to walk through the design',
       },
       {
@@ -540,7 +546,7 @@ export const portfolioData: PortfolioData = {
       {
         title: 'Cloud & Certifications',
         description:
-          'Certified across Microsoft Azure and AWS, with further certifications in Cyber Security, Salesforce and JavaScript — deployment and administration, not just theory.',
+          'Hands-on cloud training and labs — Microsoft Azure Administrator and AWS Cloud Foundations — plus Cisco cybersecurity, networking and JavaScript courses and Salesforce Trailhead.',
         linkLabel: 'See certifications',
         linkHref: '#skills',
       },
@@ -564,22 +570,23 @@ export const portfolioData: PortfolioData = {
     email: EMAIL,
     location: 'Thornton Heath, London, United Kingdom · Open to relocate',
     availability:
-      'Seeking a full-time placement year starting between 25 January and 26 February 2027, running to 24 September 2027 (minimum 30 working weeks) as the sandwich year of my MSc — 40 hrs/week. Also open to internships and entry-level software roles. London-based, open to hybrid, remote or on-site, happy to relocate. I reply within a day.',
+      'Seeking a full-time placement year starting between 25 January and 26 February 2027, running to 24 September 2027 (minimum 30 working weeks) as the sandwich year of my MSc — full-time, subject to university approval. Open to software development, QA / testing, IT support and data roles, and to internships and entry-level positions. London-based, open to hybrid, remote or on-site, happy to relocate. I reply within a day.',
     documents: [
       {
-        label: 'Download CV (PDF)',
-        href: '/docs/Naseeruddin-Shaik-CV.pdf',
-        note: 'One page · ready to forward or attach to an ATS record',
+        label: 'Download resume (PDF)',
+        href: RESUME_URL,
+        download: RESUME_FILE,
+        note: 'One page · ATS-friendly · ready to forward or attach',
+      },
+      {
+        label: 'View resume in the browser',
+        href: RESUME_URL,
+        note: 'Opens the PDF in a new tab',
       },
       {
         label: 'Cover letter (PDF)',
         href: '/docs/Naseeruddin-Shaik-Cover-Letter.pdf',
         note: 'Template version — I tailor it per role',
-      },
-      {
-        label: 'University placement letter',
-        href: '/docs/UH-Placement-Letter.jpg',
-        note: 'University of Hertfordshire · confirms the placement dates and full-time hours',
       },
     ],
     services: [
@@ -605,10 +612,10 @@ export const portfolioData: PortfolioData = {
       { label: 'LinkedIn', href: LINKEDIN_URL },
       { label: 'Google Play', href: PLAY_DEVELOPER_URL },
       { label: 'Email', href: `mailto:${EMAIL}` },
-      { label: 'Phone', href: 'tel:+918143214862' },
+      { label: 'Phone', href: `tel:${PHONE}` },
     ],
     schedule: [
-      { label: 'Right to work', slots: 'Student visa + university placement letter — 40 hrs/week in IT or data science' },
+      { label: 'Placement', slots: 'Full-time (35–40 hrs/week), 30+ weeks — part of my MSc, subject to university approval' },
       { label: 'Start date', slots: 'Placement year from 25 Jan – 26 Feb 2027, running to 24 Sep 2027' },
       { label: 'Intro call', slots: '30 minutes to talk through the role — or a technical walk-through of my code' },
     ],
@@ -621,6 +628,7 @@ export const portfolioData: PortfolioData = {
     { platform: 'github', href: GITHUB_URL },
     { platform: 'instagram', href: 'https://www.instagram.com/u.s.t.a.a.d___7117/' },
     { platform: 'facebook', href: 'https://m.facebook.com/naseeruddin.shaikh.127/' },
-    { platform: 'youtube', href: '#' },
+    // YouTube removed: an unlinked placeholder showed visitors "YouTube — add
+    // your link". Add `{ platform: 'youtube', href: '<channel URL>' }` when real.
   ],
 };

@@ -6,7 +6,11 @@
 // component rendered (images, fonts, reveals, cards, flows, canvases, mascot, no
 // horizontal overflow, no scroll lock, no JS/console errors, no failed requests),
 // screenshots each section, flips the light theme, then opens each standalone page
-// through the real nav. Launches its OWN browsers — never touches port 9222.
+// through the real nav. Layout checks on the whole page: overlapping elements,
+// text clipped by its box, images stretched out of ratio (all three fail the run),
+// plus touch targets under 24px and text under 12px (reported). 15 browser/device
+// configs + a 19-size viewport sweep 320px → 4K/ultrawide, portrait + landscape
+// (the "vp-" configs). Launches its OWN browsers — never touches port 9222.
 //
 // Needs playwright-core plus its firefox + webkit builds (`npx playwright install
 // firefox webkit`). Not a project dependency (keeps the Vercel build lean), so
@@ -16,11 +20,12 @@
 //   node scripts/verify/cross-browser.js build                     # serves build/ itself
 //   node scripts/verify/cross-browser.js https://naseeruddin-shaik.vercel.app/
 //   node scripts/verify/cross-browser.js build scripts/out/xb "iphone|safari"   # subset
+//   node scripts/verify/cross-browser.js build scripts/out/vp "^vp-"            # viewport sweep only
 // Output: <outDir>/<config>.json + <config>/NN-*.png (default scripts/out/cross-browser).
 const pw = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const fs = require('fs');
-const http = require('http');
 const path = require('path');
+const { serve } = require('./serve'); // shared with qa/a11y/lighthouse — serves build/ like the host
 
 const TARGET = process.argv[2] || 'build';
 const OUT = path.resolve(process.argv[3] || 'scripts/out/cross-browser');
@@ -51,6 +56,16 @@ const CONFIGS = [
   // Accessibility setting: reduced motion.
   { name: 'chrome-reduced-motion', engine: 'chromium', launch: { channel: 'chrome' }, ctx: { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' } },
   { name: 'iphone-reduced-motion', engine: 'webkit', ctx: dev('iPhone 15', { reducedMotion: 'reduce' }) },
+  // Viewport sweep (Chrome): every common width, portrait + landscape. Run just
+  // these with the filter "^vp-". Touch ones get the mobile tiering, like a phone.
+  ...[[320, 568], [360, 800], [375, 667], [390, 844], [414, 896], [480, 854], // phones
+    [844, 390], [667, 375], [915, 412], // phones, landscape
+    [600, 960], [768, 1024], [1024, 1366], [1180, 820], [1366, 1024], // tablets
+  ].map(([width, height]) => ({ name: `vp-${width}x${height}-touch`, engine: 'chromium', launch: { channel: 'chrome' },
+    ctx: { viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } })),
+  ...[[1280, 720], [1536, 864], [2560, 1440], [3440, 1440], [3840, 2160]] // laptops → 1440p, ultrawide, 4K
+    .map(([width, height]) => ({ name: `vp-${width}x${height}`, engine: 'chromium', launch: { channel: 'chrome' },
+      ctx: { viewport: { width, height } } })),
 ];
 
 // Runs in the page before any site script.
@@ -115,6 +130,53 @@ function inspect() {
   }
   let webgl = false;
   try { webgl = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { /* none */ }
+
+  // Layout defects anywhere on the page (not just on screen). Decorative / fixed
+  // layers (mascot, cinematic, orbit, ticker, overlays) are excluded, and so is
+  // anything whose scroll-reveal hasn't played (it still carries its entry offset).
+  // .main-navbar is sticky: once scrolled it rightly sits over the content.
+  const SKIP = '.companion, .cinematic-intro-host, .social-orbit, .hero-ticker, .intro, .page-scan, .main-navbar, [aria-hidden="true"], .visually-hidden, .visually-hidden-focusable';
+  const settled = (el) => { const r = el.closest('[data-reveal]'); return !r || r.classList.contains('is-in'); };
+  const live = (el) => shown(el) && !el.closest(SKIP) && settled(el) && getComputedStyle(el).position !== 'fixed';
+  const sy = scrollY;
+  const rectOf = (el) => { const r = el.getBoundingClientRect(); return { el, l: r.left, r: r.right, t: r.top + sy, b: r.bottom + sy }; };
+  const blocks = qa('h1,h2,h3,h4,h5,h6,p,li,.btn,.card,.hero-metric,.hero-stat,.strength-tag,img,.project-flow__steps > li').filter(live).map(rectOf);
+  blocks.sort((a, b) => a.t - b.t);
+  const overlaps = [];
+  for (let i = 0; i < blocks.length; i++) {
+    const a = blocks[i];
+    for (let j = i + 1; j < blocks.length && blocks[j].t < a.b; j++) {
+      const b = blocks[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const w = Math.min(a.r, b.r) - Math.max(a.l, b.l); const h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+      if (w > 2 && h > 2) overlaps.push(`${cls(a.el)} × ${cls(b.el)} (${Math.round(w)}×${Math.round(h)})`);
+    }
+  }
+  // Text cut off by its own box (overflow hidden/clip, not an intended ellipsis).
+  const clipped = qa('body *').filter((el) => {
+    if (!el.childNodes.length || !Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) return false;
+    if (!live(el)) return false;
+    const cs = getComputedStyle(el);
+    const cutX = /hidden|clip/.test(cs.overflowX) && cs.textOverflow !== 'ellipsis' && el.scrollWidth > el.clientWidth + 1;
+    const cutY = /hidden|clip/.test(cs.overflowY) && !cs.webkitLineClamp?.match(/^\d/) && el.scrollHeight > el.clientHeight + 2;
+    return cutX || cutY;
+  }).map((el) => `${cls(el)} "${el.textContent.trim().slice(0, 30)}"`);
+  // Touch targets under 24×24 CSS px (WCAG 2.2 AA 2.5.8), ignoring links inside running text.
+  const smallTargets = matchMedia('(pointer: coarse)').matches ? qa('a[href], button, [role="button"], input, select, textarea')
+    .filter((el) => live(el) && getComputedStyle(el).display !== 'inline')
+    .filter((el) => { const r = el.getBoundingClientRect(); return r.width < 24 || r.height < 24; })
+    .map((el) => `${cls(el)} ${Math.round(el.getBoundingClientRect().width)}×${Math.round(el.getBoundingClientRect().height)}`) : [];
+  // Readable text: nothing below 12px.
+  const tinyText = qa('body *').filter((el) => Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim()) &&
+    live(el) && parseFloat(getComputedStyle(el).fontSize) < 12).map((el) => `${cls(el)} ${getComputedStyle(el).fontSize}`);
+  // Images stretched out of their aspect ratio (object-fit:fill only — cover/contain are intended crops).
+  const distorted = imgs.filter((i) => i.naturalWidth && getComputedStyle(i).objectFit === 'fill' && !i.closest(SKIP)).filter((i) => {
+    const r = i.getBoundingClientRect(); const cs = getComputedStyle(i); const px = (p) => parseFloat(cs[p]) || 0;
+    // content box — a bezel border/padding isn't part of the picture
+    const w = r.width - px('borderLeftWidth') - px('borderRightWidth') - px('paddingLeft') - px('paddingRight');
+    const h = r.height - px('borderTopWidth') - px('borderBottomWidth') - px('paddingTop') - px('paddingBottom');
+    return Math.abs(w / h - i.naturalWidth / i.naturalHeight) / (i.naturalWidth / i.naturalHeight) > 0.03;
+  }).map((i) => (i.currentSrc || i.src).split('/').pop().slice(0, 40));
   return {
     theme: document.documentElement.getAttribute('data-theme') || 'dark',
     pointerFine: matchMedia('(pointer: fine)').matches,
@@ -148,6 +210,9 @@ function inspect() {
     overflowX: document.documentElement.scrollWidth - vw,
     widest,
     scrollLock: `${getComputedStyle(document.documentElement).overflowY}/${getComputedStyle(document.body).overflowY}`,
+    layout: { overlaps: overlaps.slice(0, 12), overlapCount: overlaps.length, clipped: clipped.slice(0, 12),
+      smallTargets: smallTargets.slice(0, 12), smallTargetCount: smallTargets.length,
+      tinyText: [...new Set(tinyText)].slice(0, 12), tinyTextCount: tinyText.length, distorted },
   };
 }
 
@@ -339,25 +404,6 @@ async function runConfig(cfg, base) {
   return res;
 }
 
-// A build/ folder is served here (real MIME types, like the host); URLs are used as-is.
-function serve(dir) {
-  const root = path.resolve(dir);
-  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-    '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
-    '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.txt': 'text/plain' };
-  const server = http.createServer((req, res) => {
-    let file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-    if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }
-    if (file.endsWith(path.sep)) file = path.join(file, 'index.html');
-    fs.readFile(file, (err, buf) => {
-      if (err) { res.writeHead(404); res.end('404'); return; }
-      res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
-      res.end(buf);
-    });
-  });
-  return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
-}
-
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   let server;
@@ -375,11 +421,15 @@ function serve(dir) {
     const h = r.home || {};
     const routesOk = r.routes && Object.values(r.routes).every((x) => x.found > 0 && x.hidden === 0 && x.overflowX <= 0 && x.bottom);
     const hiddenN = r.hiddenInView ? Object.values(r.hiddenInView).flat().length : 0;
+    const L = h.layout || {};
     const ok = !r.crash && !r.skipped && r.scroll.reachedBottom && h.overflowX <= 0 && h.images.broken.length === 0 &&
-      hiddenN === 0 && h.flowOverlaps === 0 && r.errors.length === 0 && r.failed.length === 0 && routesOk;
+      hiddenN === 0 && h.flowOverlaps === 0 && r.errors.length === 0 && r.failed.length === 0 && routesOk &&
+      !L.overlapCount && !(L.clipped || []).length && !(L.distorted || []).length;
     if (!ok && !r.skipped) bad++;
     console.log(`${r.skipped ? 'SKIP' : ok ? 'PASS' : 'FAIL'} ${cfg.name.padEnd(22)} ${r.skipped || r.crash?.split('\n')[0] ||
-      `${r.version} · load ${r.loadMs}ms · img ${h.images.loaded}/${h.images.shown} broken ${h.images.broken.length} · ovX ${h.overflowX} · hidden-in-view ${hiddenN} · err ${r.errors.length} · fail ${r.failed.length} · pages ${routesOk ? 'ok' : 'CHECK'}`} (${Math.round((Date.now() - t) / 1000)}s)`);
+      `${r.version} · load ${r.loadMs}ms · img ${h.images.loaded}/${h.images.shown} broken ${h.images.broken.length} · ovX ${h.overflowX} · hidden-in-view ${hiddenN} · err ${r.errors.length} · fail ${r.failed.length} · pages ${routesOk ? 'ok' : 'CHECK'}` +
+      ` · overlap ${L.overlapCount} · clipped ${(L.clipped || []).length} · distorted ${(L.distorted || []).length} · small-tap ${L.smallTargetCount} · tiny-text ${L.tinyTextCount}` +
+      ` · fps p50 ${r.perf ? Math.round(1000 / r.perf.p50) : '-'}`} (${Math.round((Date.now() - t) / 1000)}s)`);
   }
   if (server) server.close();
   process.exitCode = bad ? 1 : 0;
