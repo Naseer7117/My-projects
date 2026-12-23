@@ -395,8 +395,8 @@ export const portfolioData: PortfolioData = {
           'Drive clean-up schedules, storage overview and a built-in connection speed test',
         ],
         engineering: [
-          'Hybrid architecture: a native Java core (Camera2 + MediaRecorder in a foreground service) under a React Native + TypeScript UI, joined by custom bridge modules.',
-          'Store-and-forward uploads: resumable Google Drive uploads scheduled with WorkManager and tracked in a Room database.',
+          'Hybrid architecture: a native Java camera screen (Camera2 + MediaRecorder), kept alive by a foreground service while it records, alongside React Native + TypeScript screens, joined by custom bridge modules.',
+          'Store-and-forward uploads: Google Drive uploads queued with WorkManager, tracked in a Room database and retried automatically.',
           'Native video player view on Media3 ExoPlayer; recorded segments merged with MediaExtractor + MediaMuxer, front-camera footage mirrored with Media3 Transformer.',
         ],
         tech: ['Java', 'React Native', 'TypeScript', 'WorkManager', 'Room', 'Google Drive API', 'Media3'],
@@ -524,7 +524,7 @@ export const portfolioData: PortfolioData = {
         contributions: [
           'Architected ~40 typed React components driven from a single content source file.',
           'Hand-rolled the motion layer with GSAP and Framer Motion: scroll-pinned sequences, reveal choreography, 3D tilt and a reactive particle canvas.',
-          'Built a responsive dark/light design system that degrades properly on low-power devices and under reduced-motion.',
+          'Built a responsive dark/light design system that degrades properly on low-power devices, and honours reduced-motion for page transitions and scroll effects.',
         ],
         outcomes: [
           'Runs the full experience on desktop and adapts it for phones rather than dropping it.',
